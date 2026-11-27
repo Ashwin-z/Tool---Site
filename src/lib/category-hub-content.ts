@@ -7,6 +7,61 @@ export type CategoryHubContent = {
 };
 
 export const categoryHubContent: Record<string, CategoryHubContent> = {
+  business: {
+    h1: "Free Invoice, Quote & Receipt Generators",
+    intro: [
+      "Every document a freelancer or small business sends to get paid: quotations and estimates before the work, invoices and tax invoices when it's done, and receipts once the money arrives. Each generator shows a live preview and downloads a clean PDF — no account, no watermark, and nothing you type leaves your browser.",
+      "Fill in your business details once and they are remembered on your device, along with your logo, colour, currency and the next document number. Quotes and estimates convert to invoices in one click, and invoices convert to receipts or credit notes, so you never retype the same line items.",
+    ],
+    workflows: [
+      {
+        title: "Win the job, then bill it",
+        desc: "Send a fixed-price quote or a job estimate, convert it to an invoice when the client agrees, and issue a receipt when they pay.",
+        links: [
+          { label: "Quotation Generator", href: "/tools/quotation-generator" },
+          { label: "Invoice Generator", href: "/tools/invoice-generator" },
+          { label: "Receipt Generator", href: "/tools/receipt-generator" },
+        ],
+      },
+      {
+        title: "Buy from suppliers",
+        desc: "Put the order in writing with a purchase order, then send or check a delivery note when the goods arrive.",
+        links: [
+          { label: "Purchase Order Generator", href: "/tools/purchase-order-generator" },
+          { label: "Delivery Note Generator", href: "/tools/delivery-note-generator" },
+        ],
+      },
+      {
+        title: "Price and tax it correctly",
+        desc: "Work out your margin and break-even before you quote, and add or remove VAT/GST from a price.",
+        links: [
+          { label: "Profit Margin Calculator", href: "/tools/profit-margin-calculator" },
+          { label: "Break-even Calculator", href: "/tools/breakeven-calculator" },
+          { label: "GST / VAT Calculator", href: "/tools/gst-calculator" },
+        ],
+      },
+    ],
+    highlights: [
+      { title: "Remembers your business", desc: "Your details, logo and numbering are saved in your browser, so the next document takes seconds." },
+      { title: "Any currency", desc: "Bill in USD, EUR, GBP, AED, SAR, PKR, INR and more than 20 other currencies." },
+      { title: "One-click conversions", desc: "Quote → invoice → receipt without retyping anything." },
+      { title: "Private by design", desc: "Documents are built on your device. Nothing is uploaded or stored on a server." },
+    ],
+    faqs: [
+      {
+        q: "Are these generators free to use for my business?",
+        a: "Yes. Every generator is free for personal and commercial use with no limit on the number of documents.",
+      },
+      {
+        q: "Which document should I send first?",
+        a: "A quotation or estimate before the work, an invoice when you want to be paid, and a receipt once you have been paid.",
+      },
+      {
+        q: "Do you store my invoices?",
+        a: "No. Documents are created in your browser and downloaded to your device. Only your own business details are remembered, in your browser's local storage, if you choose.",
+      },
+    ],
+  },
   pdf: {
     h1: "Free PDF Tools Online – No Signup Required",
     intro: [

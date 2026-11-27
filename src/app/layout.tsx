@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Script from "next/script";
+import { ADSENSE_CLIENT, adsEnabled } from "@/lib/ads";
 import { DM_Sans, Syne } from "next/font/google";
 import "./globals.css";
 import AnalyticsScripts from "@/components/analytics-scripts";
@@ -28,17 +30,16 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://toolmint.tools"),
   title: {
     template: "%s | ToolMint",
-    default: "ToolMint – Browser Tools That Never Upload Your File",
+    default: "ToolMint – Free Invoice, Quote & Receipt Generator",
   },
   description: BRAND_META_DESCRIPTION,
   keywords: [
-    "free online tools",
-    "pdf tools online",
-    "pdf compressor",
-    "pdf merger",
-    "image converter",
-    "online calculator",
-    "file converter",
+    "free invoice generator",
+    "invoice maker",
+    "quotation generator",
+    "receipt generator",
+    "invoice template",
+    "freelance invoice",
     "toolmint",
   ],
   openGraph: {
@@ -53,7 +54,7 @@ export const metadata: Metadata = {
         url: "/opengraph-image",
         width: 1200,
         height: 630,
-        alt: "ToolMint — free online PDF, image and text tools",
+        alt: "ToolMint — free invoice, quote and receipt generator",
       },
     ],
   },
@@ -70,6 +71,7 @@ export const metadata: Metadata = {
     index: true,
     follow: true,
   },
+  ...(adsEnabled ? { other: { "google-adsense-account": ADSENSE_CLIENT } } : {}),
 };
 
 export default function RootLayout({
@@ -90,6 +92,15 @@ export default function RootLayout({
               <SiteFooter />
             </div>
             <AnalyticsScripts />
+            {adsEnabled && (
+              <Script
+                id="adsense"
+                async
+                strategy="afterInteractive"
+                crossOrigin="anonymous"
+                src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`}
+              />
+            )}
           </NavShellProvider>
         </ThemeProvider>
       </body>

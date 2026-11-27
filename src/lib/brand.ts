@@ -28,7 +28,7 @@ import { toolCategories } from "@/lib/tool-categories";
 export const BRAND_NAME = "ToolMint";
 
 /** Helps disambiguate from the other ToolMints without renaming anything. */
-export const BRAND_ALTERNATE_NAME = "ToolMint PDF Tools";
+export const BRAND_ALTERNATE_NAME = "ToolMint Invoice Generator";
 
 export const SITE_URL = "https://toolmint.tools";
 export const SITE_HOST = "toolmint.tools";
@@ -37,14 +37,14 @@ export const SITE_HOST = "toolmint.tools";
  * The one-line identity. Concrete and checkable, and deliberately not the
  * "privacy-first" wording both competitors use.
  */
-export const BRAND_TAGLINE = "Browser tools that never upload your file";
+export const BRAND_TAGLINE = "Free invoice, quote & receipt maker for freelancers";
 
 /** Longer identity used for schema and social descriptions. */
 export const BRAND_DESCRIPTION =
-  `${BRAND_NAME} (${SITE_HOST}) is a free collection of browser-based tools for PDFs, ` +
-  `images, text and everyday calculations. Every tool that accepts a PDF processes it ` +
-  `on your own device — the file is never uploaded, which you can verify in your ` +
-  `browser's Network tab. No account, no watermark, no software to install.`;
+  `${BRAND_NAME} (${SITE_HOST}) is a free invoice, quotation and receipt generator for ` +
+  `freelancers and small businesses, with the PDF and business-calculator tools that go with ` +
+  `them. Documents are created in your browser and downloaded as PDFs — no account, no ` +
+  `watermark, and nothing you type is uploaded.`;
 
 /**
  * Short form for <meta name="description">. The long BRAND_DESCRIPTION above
@@ -52,7 +52,7 @@ export const BRAND_DESCRIPTION =
  * description produced a 318-character tag that search engines truncate.
  */
 export const BRAND_META_DESCRIPTION =
-  "Free browser tools for PDFs, images, text and calculations. PDF tools run on your device — your file is never uploaded. No signup, no watermark.";
+  "Free invoice generator plus quote, receipt and purchase order makers for freelancers and small businesses. Download a PDF in seconds. No signup, no watermark.";
 
 /** Live, unique tools — derived, so it cannot drift again. */
 export const TOOL_COUNT = new Set(

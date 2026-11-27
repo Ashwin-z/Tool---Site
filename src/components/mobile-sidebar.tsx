@@ -74,6 +74,27 @@ const pdfSections: ToolSection[] = [
 
 const categories: Category[] = [
   {
+    id: "biz",
+    icon: "\u{1F9FE}",
+    name: "Invoices & Receipts",
+    count: 12,
+    color: "bg-indigo-400/15 text-indigo-300",
+    tools: [
+      { name: "Invoice Generator", desc: "Make a PDF invoice", href: "/tools/invoice-generator", badge: "Hot" },
+      { name: "Quotation Generator", desc: "Send a price quote", href: "/tools/quotation-generator", badge: "Top" },
+      { name: "Receipt Generator", desc: "Payment receipt marked PAID", href: "/tools/receipt-generator", badge: "New" },
+      { name: "Estimate Generator", desc: "Job estimate for clients", href: "/tools/estimate-generator", badge: "New" },
+      { name: "Tax Invoice (VAT/GST)", desc: "Invoice with tax numbers", href: "/tools/tax-invoice-generator", badge: "New" },
+      { name: "Proforma Invoice", desc: "For advance payment", href: "/tools/proforma-invoice-generator", badge: "New" },
+      { name: "Purchase Order", desc: "Order from suppliers", href: "/tools/purchase-order-generator", badge: "New" },
+      { name: "Delivery Note", desc: "Packing slip, no prices", href: "/tools/delivery-note-generator", badge: "New" },
+      { name: "Credit Note", desc: "Refund or correct an invoice", href: "/tools/credit-note-generator", badge: "New" },
+      { name: "Sales Receipt", desc: "Itemised paid sale", href: "/tools/sales-receipt-generator", badge: "New" },
+      { name: "Cash Receipt", desc: "Proof of cash payment", href: "/tools/cash-receipt-generator", badge: "New" },
+      { name: "Invoice Templates", desc: "18 professions, pre-filled", href: "/invoice-templates", badge: "New" },
+    ],
+  },
+  {
     id: "pdf",
     icon: "\u{1F4C4}",
     name: "PDF Tools",
@@ -189,7 +210,7 @@ const categories: Category[] = [
     id: "mis",
     icon: "\u{2728}",
     name: "More Tools",
-    count: 9,
+    count: 7,
     color: "bg-fuchsia-400/15 text-fuchsia-300",
     tools: [
       { name: "Stopwatch", desc: "Lap timer and countdown", href: "/tools/stopwatch" },
@@ -199,8 +220,6 @@ const categories: Category[] = [
       { name: "YouTube Thumbnail Downloader", desc: "Grab video thumbnails", href: "/tools/youtube-thumbnail-downloader", badge: "New" },
       { name: "QR Code Scanner", desc: "Scan QR codes via camera or image", href: "/tools/qr-code-scanner", badge: "New" },
       { name: "QR Code Generator", desc: "Create QR codes from text or URL", href: "/tools/qr-code-generator", badge: "New" },
-      { name: "Tic Tac Toe", desc: "Play vs AI or 2 player", href: "/tools/tic-tac-toe", badge: "New" },
-      { name: "Rock Paper Scissors", desc: "Play vs computer", href: "/tools/rock-paper-scissors", badge: "New" },
     ],
   },
 ];

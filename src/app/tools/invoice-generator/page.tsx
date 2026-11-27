@@ -1,5 +1,7 @@
-import { redirect } from "next/navigation";
+import DocGeneratorPage, { docMetadata } from "@/components/doc-generator-page";
+
+export const metadata = docMetadata("invoice-generator");
 
 export default function Page() {
-  redirect("/tools/pdf-tools");
+  return <DocGeneratorPage slug="invoice-generator" />;
 }

@@ -11,6 +11,8 @@ export async function generateStaticParams() {
   return blogPosts.map((post) => ({ slug: post.slug }));
 }
 
+import { isBlogPostIndexable } from "@/lib/index-policy";
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const post = getBlogPost(slug);
@@ -24,6 +26,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: headline,
     description,
     alternates: { canonical: `/blog/${post.slug}` },
+    // Off-topic since the Nov 2026 refocus on business documents.
+    ...(isBlogPostIndexable(post) ? {} : { robots: { index: false, follow: true } }),
     openGraph: {
     images: ["/opengraph-image"],
       title: withBrand(headline),

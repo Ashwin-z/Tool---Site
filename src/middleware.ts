@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { NOINDEX_TOOL_SLUGS } from "./lib/index-policy";
 import { getToolSlugFromHref, isToolAvailableSlug, isToolRetiredSlug } from "./lib/tool-availability";
 
 export function middleware(request: NextRequest) {
@@ -33,6 +34,11 @@ export function middleware(request: NextRequest) {
       status: 404,
       headers: terminalHeaders("text/plain; charset=utf-8"),
     });
+  }
+
+  // Off-topic tools stay usable but are kept out of search results.
+  if (toolSlug && NOINDEX_TOOL_SLUGS.has(toolSlug)) {
+    response.headers.set("X-Robots-Tag", "noindex, follow");
   }
 
   // ── Security headers ──────────────────────────────────────

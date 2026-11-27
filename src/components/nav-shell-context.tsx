@@ -14,7 +14,9 @@ type NavShellContextValue = {
 const NavShellContext = createContext<NavShellContextValue | null>(null);
 
 export function NavShellProvider({ children }: { children: React.ReactNode }) {
-  const [navOpen, setNavOpen] = useState(true);
+  // Closed by default: an open mega-menu pushed every page's content ~540px
+  // below the fold, so search visitors landed on a menu instead of the tool.
+  const [navOpen, setNavOpen] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
   const value = useMemo(

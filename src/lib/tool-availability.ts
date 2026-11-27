@@ -1,20 +1,9 @@
 const unavailableToolSlugs = [
   "ai-content-detector",
   "background-remover",
-  "cash-receipt-generator",
-  "credit-note-generator",
-  "delivery-note-generator",
-  "estimate-generator",
   "image-watermark",
-  "invoice-generator",
   "plagiarism-checker",
-  "proforma-invoice-generator",
-  "purchase-order-generator",
-  "quotation-generator",
-  "receipt-generator",
   "regex-tester",
-  "sales-receipt-generator",
-  "tax-invoice-generator",
 ] as const;
 
 /**

@@ -1,154 +1,163 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import HomeWordCounter from "@/components/home-word-counter";
-import { toolCategories } from "@/lib/tool-categories";
-import { BRAND_META_DESCRIPTION, TOOL_COUNT, organizationSchema, webSiteSchema } from "@/lib/brand";
+import { BRAND_META_DESCRIPTION, organizationSchema, webSiteSchema } from "@/lib/brand";
+import { DOC_CONFIGS } from "@/lib/business-docs";
+import { INVOICE_TEMPLATES } from "@/lib/invoice-templates";
+
+const HOME_TITLE = "Free Invoice Generator – Quotes, Receipts & PDF | ToolMint";
 
 export const metadata: Metadata = {
-  title: { absolute: "ToolMint – Browser Tools That Never Upload Your File" },
+  title: { absolute: HOME_TITLE },
   description: BRAND_META_DESCRIPTION,
   alternates: { canonical: "/" },
   openGraph: {
     images: ["/opengraph-image"],
-    title: { absolute: "ToolMint – Browser Tools That Never Upload Your File" },
-    description:
-      "Free browser tools for PDFs, images, text and calculations. Your file is never uploaded. No signup, no watermark.",
+    title: { absolute: HOME_TITLE },
+    description: "Make an invoice, quote or receipt and download a clean PDF in under a minute. Free, no signup, no watermark.",
     url: "/",
   },
 };
 
+const businessTools = [
+  { name: "Profit Margin Calculator", href: "/tools/profit-margin-calculator", desc: "Price your work so it actually pays." },
+  { name: "Break-even Calculator", href: "/tools/breakeven-calculator", desc: "How many sales until you're in profit." },
+  { name: "GST / VAT Calculator", href: "/tools/gst-calculator", desc: "Add or remove tax from any price." },
+  { name: "Work Hours Calculator", href: "/tools/work-hours-calculator", desc: "Total your billable hours and pay." },
+  { name: "Number to Words", href: "/tools/number-to-words", desc: "Write amounts in words for cheques and receipts." },
+  { name: "ROI Calculator", href: "/tools/roi-calculator", desc: "Check if an investment is worth it." },
+];
+
+const pdfTools = [
+  { name: "Sign PDF", href: "/tools/sign-pdf", desc: "Sign contracts and quotes." },
+  { name: "Merge PDF", href: "/tools/merge-pdf", desc: "Combine invoice + timesheet." },
+  { name: "Compress PDF", href: "/tools/compress-pdf", desc: "Shrink for email and portals." },
+  { name: "Protect PDF", href: "/tools/protect-pdf", desc: "Password-protect documents." },
+  { name: "Image to PDF", href: "/tools/image-to-pdf", desc: "Turn receipt photos into a PDF." },
+  { name: "Edit PDF", href: "/tools/edit-pdf", desc: "Fix a detail without Acrobat." },
+];
+
 const valueProps = [
   {
-    title: "Built for real tasks",
-    desc: "ToolMint is organized around jobs people actually need to finish quickly: compress a file, clean up text, calculate a payment, or generate metadata.",
+    title: "Done in a minute",
+    desc: "Type your details once. Your business info, logo, currency and next invoice number are remembered on your device.",
   },
   {
-    title: "Low-friction to use",
-    desc: "The site avoids signup walls and account funnels so visitors can solve a task and move on without unnecessary steps.",
+    title: "Looks professional",
+    desc: "Clean, branded PDFs with your logo and colour — the kind clients pay without asking questions.",
   },
   {
-    title: "Privacy-minded by default",
-    desc: "Many tools run directly in the browser, and pages explain when server-side processing is needed for heavier conversions.",
+    title: "Works the way you're paid",
+    desc: "25+ currencies, any tax name and rate, discounts, deposits and part-payments. Quote → invoice → receipt in one click.",
   },
   {
-    title: "Maintained as a library",
-    desc: "The public catalog is focused on live tools, clear categories, and supporting instructions instead of under-construction or placeholder pages.",
+    title: "Private",
+    desc: "Documents are created in your browser. Nothing you type is uploaded or stored on our servers.",
   },
 ];
 
 const faqs = [
   {
-    q: "What kinds of visitors use ToolMint?",
-    a: "The site is useful for students, office workers, marketers, developers, freelancers, and small business owners who need practical browser-based utilities.",
+    q: "Is ToolMint's invoice generator really free?",
+    a: "Yes — free for personal and business use, with no signup, no limits and no watermark. A small “Made with ToolMint” footer line is on by default and can be switched off with one click.",
   },
   {
-    q: "Does ToolMint focus on one category only?",
-    a: "No. It covers documents, images, text, calculations, SEO helpers, and small technical tasks, but the goal is the same in every category: complete a clear job quickly.",
+    q: "Do I need an account?",
+    a: "No. Your business details are saved in your own browser so they're pre-filled next time. Clear your browser data and they're gone.",
   },
   {
-    q: "Why does the homepage include explanation instead of only tool links?",
-    a: "Because a stronger utility site should help users understand what the library is for, how the categories differ, and what kind of workflow each section supports.",
+    q: "Can I add my logo and use my own currency?",
+    a: "Yes. Upload a PNG or JPG logo, choose your brand colour, and invoice in USD, EUR, GBP, AED, SAR, PKR, INR, NGN and many more.",
   },
   {
-    q: "How many live tools are available?",
-    a: `ToolMint currently highlights ${toolCategories.reduce((sum, category) => sum + category.tools.length, 0)} tools across its public categories.`,
+    q: "What documents can I make?",
+    a: "Invoices, tax (VAT/GST) invoices, proforma invoices, quotations, estimates, receipts, sales and cash receipts, purchase orders, delivery notes and credit notes.",
   },
 ];
 
 export default function Home() {
-  const orgSchema = organizationSchema();
-  const siteSchema = webSiteSchema();
-
-  const featuredCategories = toolCategories
-    .filter((category): category is (typeof toolCategories)[number] & { path: string } => Boolean(category.path))
-    .slice(0, 7);
+  const faqSchema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  };
+  const docs = DOC_CONFIGS.filter((d) => d.slug !== "invoice-generator");
 
   return (
     <div className="noise">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(orgSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(siteSchema) }}
-      />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema()) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(webSiteSchema()) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
       <main className="mx-auto max-w-6xl px-6 pb-16 pt-14">
         <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#6c63ff]/30 bg-[#6c63ff]/12 px-3 py-1 text-xs text-[#b6b2ff]">
           <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#6c63ff]" />
-          100% Free - No signup - No watermark - No limits
+          100% free · No signup · No watermark
         </div>
 
         <h1 className="font-display max-w-4xl text-4xl font-bold leading-[1.08] tracking-[-0.02em] md:text-6xl">
-          Every online tool you <br />
-          need, <span className="bg-gradient-to-r from-[#7c6fff] via-[#ff6584] to-[#ffa640] bg-clip-text text-transparent">all in one place.</span>
+          Free invoice generator for{" "}
+          <span className="bg-gradient-to-r from-[#7c6fff] via-[#ff6584] to-[#ffa640] bg-clip-text text-transparent">
+            freelancers &amp; small businesses
+          </span>
         </h1>
 
-        <p className="mt-4 max-w-2xl text-base leading-8 text-muted">
-          ToolMint brings together practical browser-based utilities for documents, images, writing, publishing, coding, and calculations.
-          The focus is simple: make common digital tasks faster without making visitors sign up first.
+        <p className="mt-5 max-w-2xl text-base leading-8 text-muted">
+          Make an invoice, quote or receipt, watch it build in a live preview, and download a clean PDF in under a minute. Your
+          details are remembered for next time — and nothing you type ever leaves your browser.
         </p>
 
-        <div className="mt-8">
-          <HomeWordCounter />
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Link
+            href="/tools/invoice-generator"
+            className="rounded-xl px-6 py-3.5 text-base font-semibold text-white shadow-lg transition hover:opacity-90"
+            style={{ background: "var(--accent)" }}
+          >
+            Create an invoice →
+          </Link>
+          <Link
+            href="/invoice-templates"
+            className="rounded-xl border px-6 py-3.5 text-base font-medium text-foreground transition hover:border-white/30"
+            style={{ borderColor: "var(--border-strong)" }}
+          >
+            Browse templates
+          </Link>
         </div>
 
         <section className="mt-16">
-          <h2 className="font-display text-2xl font-bold tracking-tight text-foreground md:text-3xl">
-            Popular Free Online Tools
-          </h2>
-          <p className="mt-2 max-w-2xl text-sm leading-7 text-muted">
-            Compress PDFs, convert images, format JSON, calculate EMIs, generate passwords, and much more from a single library of live tools.
-          </p>
+          <h2 className="font-display text-2xl font-bold tracking-tight text-foreground md:text-3xl">Every document you need to get paid</h2>
           <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {[
-              { name: "Compress PDF", href: "/tools/compress-pdf", desc: "Reduce PDF size by up to 90%." },
-              { name: "Merge PDF", href: "/tools/merge-pdf", desc: "Combine multiple PDFs into one." },
-              { name: "Image Compressor", href: "/tools/image-compressor", desc: "Shrink images without quality loss." },
-              { name: "Word Counter", href: "/tools/word-counter", desc: "Count words, characters, and reading time." },
-              { name: "JSON Formatter", href: "/tools/json-formatter", desc: "Beautify, validate, and minify JSON." },
-              { name: "Loan EMI Calculator", href: "/tools/loan-emi-calculator", desc: "Monthly installments and interest breakdown." },
-            ].map((tool) => (
+            {docs.map((d) => (
               <Link
-                key={tool.href}
-                href={tool.href}
+                key={d.slug}
+                href={`/tools/${d.slug}`}
                 className="rounded-xl border border-white/10 bg-white/[.02] p-4 transition hover:-translate-y-0.5 hover:border-white/20"
               >
-                <h3 className="font-semibold text-foreground">{tool.name}</h3>
-                <p className="mt-1 text-xs leading-5 text-muted">{tool.desc}</p>
+                <h3 className="font-semibold text-foreground">{d.name}</h3>
+                <p className="mt-1 text-xs leading-5 text-muted">{d.shortDesc}</p>
               </Link>
             ))}
-          </div>
-          <div className="mt-6">
-            <Link href="/tools" className="text-sm font-medium text-[#6c63ff] transition hover:underline">
-              Browse all tools -&gt;
-            </Link>
           </div>
         </section>
 
         <section className="mt-16">
-          <h2 className="font-display text-2xl font-bold tracking-tight text-foreground md:text-3xl">
-            Explore By Category
-          </h2>
-          <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {featuredCategories.map((category) => (
+          <h2 className="font-display text-2xl font-bold tracking-tight text-foreground md:text-3xl">Invoice templates for your trade</h2>
+          <p className="mt-2 max-w-2xl text-sm leading-7 text-muted">
+            Open an invoice already filled with the line items and payment terms your line of work uses.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-2">
+            {INVOICE_TEMPLATES.map((t) => (
               <Link
-                key={category.id}
-                href={category.path}
-                className="rounded-2xl border border-white/10 bg-white/[.02] p-5 transition hover:-translate-y-0.5 hover:border-white/20"
+                key={t.slug}
+                href={`/invoice-templates/${t.slug}`}
+                className="rounded-full border border-white/15 px-4 py-2 text-sm text-foreground transition hover:border-white/30"
               >
-                <p className="text-2xl">{category.icon}</p>
-                <h3 className="mt-3 font-semibold text-foreground">{category.title}</h3>
-                <p className="mt-2 text-sm leading-6 text-muted">{category.description}</p>
+                {t.profession}
               </Link>
             ))}
           </div>
         </section>
 
         <section className="mt-16">
-          <h2 className="font-display text-2xl font-bold tracking-tight text-foreground md:text-3xl">
-            Why People Use ToolMint
-          </h2>
+          <h2 className="font-display text-2xl font-bold tracking-tight text-foreground md:text-3xl">Why freelancers use ToolMint</h2>
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
             {valueProps.map((item) => (
               <article key={item.title} className="rounded-2xl border border-white/10 bg-white/[.02] p-5">
@@ -159,10 +168,44 @@ export default function Home() {
           </div>
         </section>
 
+        <section className="mt-16 grid gap-10 lg:grid-cols-2">
+          <div>
+            <h2 className="font-display text-2xl font-bold tracking-tight text-foreground">Business calculators</h2>
+            <div className="mt-5 grid gap-3 sm:grid-cols-2">
+              {businessTools.map((t) => (
+                <Link key={t.href} href={t.href} className="rounded-xl border border-white/10 bg-white/[.02] p-4 transition hover:border-white/20">
+                  <h3 className="text-sm font-semibold text-foreground">{t.name}</h3>
+                  <p className="mt-1 text-xs leading-5 text-muted">{t.desc}</p>
+                </Link>
+              ))}
+            </div>
+          </div>
+          <div>
+            <h2 className="font-display text-2xl font-bold tracking-tight text-foreground">PDF tools for your paperwork</h2>
+            <div className="mt-5 grid gap-3 sm:grid-cols-2">
+              {pdfTools.map((t) => (
+                <Link key={t.href} href={t.href} className="rounded-xl border border-white/10 bg-white/[.02] p-4 transition hover:border-white/20">
+                  <h3 className="text-sm font-semibold text-foreground">{t.name}</h3>
+                  <p className="mt-1 text-xs leading-5 text-muted">{t.desc}</p>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="mt-16 rounded-2xl border border-[#6c63ff]/30 bg-[#6c63ff]/10 p-6 md:p-8">
+          <h2 className="font-display text-2xl font-bold text-foreground">Need a calculator or quote tool on your own website?</h2>
+          <p className="mt-2 max-w-2xl text-sm leading-7 text-muted">
+            We build custom price calculators and instant-quote forms that capture leads for your business. Fixed prices, delivered
+            in days.
+          </p>
+          <Link href="/custom-tools" className="mt-4 inline-block rounded-lg px-4 py-2 text-sm font-semibold text-white" style={{ background: "var(--accent)" }}>
+            See packages
+          </Link>
+        </section>
+
         <section className="mt-16">
-          <h2 className="font-display text-2xl font-bold tracking-tight text-foreground md:text-3xl">
-            Frequently Asked Questions
-          </h2>
+          <h2 className="font-display text-2xl font-bold tracking-tight text-foreground md:text-3xl">Frequently asked questions</h2>
           <dl className="mt-6 space-y-6">
             {faqs.map((faq) => (
               <div key={faq.q}>
@@ -171,6 +214,9 @@ export default function Home() {
               </div>
             ))}
           </dl>
+          <p className="mt-10 text-sm text-muted">
+            Looking for something else? <Link href="/tools" className="text-[#6c63ff] hover:underline">Browse all tools</Link>.
+          </p>
         </section>
       </main>
     </div>

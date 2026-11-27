@@ -4,6 +4,9 @@ import path from "node:path";
 import type { MetadataRoute } from "next";
 import { unavailableToolSlugs } from "@/lib/tool-availability";
 import { blogPosts } from "@/lib/blog-posts";
+import { NOINDEX_TOOL_SLUGS, isBlogPostIndexable } from "@/lib/index-policy";
+import { INVOICE_TEMPLATES } from "@/lib/invoice-templates";
+import { DOC_SLUGS } from "@/lib/business-docs";
 
 const BASE_URL = "https://toolmint.tools";
 
@@ -17,6 +20,8 @@ const STATIC_ROUTES = [
   "/about",
   "/site-map",
   "/disclaimer",
+  "/invoice-templates",
+  "/custom-tools",
 ];
 
 /**
@@ -26,9 +31,10 @@ const STATIC_ROUTES = [
  */
 const REDIRECT_STUBS = new Set<string>(["jpg-to-pdf"]);
 
-const EXCLUDE_TOOLS = new Set<string>([...unavailableToolSlugs, ...REDIRECT_STUBS]);
+const EXCLUDE_TOOLS = new Set<string>([...unavailableToolSlugs, ...REDIRECT_STUBS, ...NOINDEX_TOOL_SLUGS]);
 
 const CATEGORY_PAGES = new Set([
+  "business-documents",
   "pdf-tools",
   "image-tools",
   "text-tools",
@@ -62,6 +68,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const isHome = route === "";
     const isToolsIndex = route === "/tools";
     const isCategory = CATEGORY_PAGES.has(route.replace("/tools/", ""));
+    const isDocTool = DOC_SLUGS.includes(route.replace("/tools/", ""));
 
     return {
       url: `${BASE_URL}${route}`,
@@ -71,7 +78,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         : "monthly") as MetadataRoute.Sitemap[number]["changeFrequency"],
       // Category hubs outrank individual tools: they are the crawl entry
       // points for a whole section. Previously they were 0.85 vs 0.9.
-      priority: isHome ? 1 : isToolsIndex ? 0.9 : isCategory ? 0.9 : 0.7,
+      priority: isHome
+        ? 1
+        : isToolsIndex || isCategory || isDocTool || route === "/invoice-templates"
+          ? 0.9
+          : 0.7,
     };
   });
 
@@ -84,12 +95,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
-  const blogPostEntries: MetadataRoute.Sitemap = blogPosts.map((post) => ({
-    url: `${BASE_URL}/blog/${post.slug}`,
-    lastModified: new Date(post.updatedAt ?? post.publishedAt),
+  const templateEntries: MetadataRoute.Sitemap = INVOICE_TEMPLATES.map((t) => ({
+    url: `${BASE_URL}/invoice-templates/${t.slug}`,
+    lastModified,
     changeFrequency: "monthly",
     priority: 0.8,
   }));
 
-  return [...toolEntries, ...blogIndexEntry, ...blogPostEntries];
+  const blogPostEntries: MetadataRoute.Sitemap = blogPosts.filter(isBlogPostIndexable).map((post) => ({
+    url: `${BASE_URL}/blog/${post.slug}`,
+    lastModified: new Date(post.updatedAt ?? post.publishedAt),
+    changeFrequency: "monthly",
+    priority: 0.6,
+  }));
+
+  return [...toolEntries, ...templateEntries, ...blogIndexEntry, ...blogPostEntries];
 }

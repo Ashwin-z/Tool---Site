@@ -10,7 +10,7 @@ import { ImageResponse } from "next/og";
  * opengraph-image, so one file covers all 179 pages.
  */
 
-export const alt = "ToolMint — free online PDF, image and text tools";
+export const alt = "ToolMint — free invoice, quote and receipt generator";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -62,7 +62,7 @@ export default function OpengraphImage() {
             display: "flex",
           }}
         >
-          Free online tools
+          Free invoice generator
         </div>
 
         <div
@@ -75,7 +75,7 @@ export default function OpengraphImage() {
             maxWidth: 900,
           }}
         >
-          PDF, image, text and calculator tools. No signup, no watermark.
+          Invoices, quotes, receipts & purchase orders as PDF. No signup, no watermark.
         </div>
 
         <div
@@ -87,7 +87,7 @@ export default function OpengraphImage() {
             color: "#6f7789",
           }}
         >
-          Most tools run entirely in your browser
+          Built in your browser — nothing is uploaded
         </div>
       </div>
     ),
