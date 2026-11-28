@@ -17,7 +17,8 @@
 
 import type { ProcessingMode } from "@/lib/processing-mode";
 
-export const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? "";
+// Public by design (it ships to the browser). Override with NEXT_PUBLIC_GA_MEASUREMENT_ID.
+export const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "G-R3GHXKH76G";
 
 /** True only when a measurement ID is configured. Keeps dev/CI silent. */
 export const analyticsEnabled = GA_MEASUREMENT_ID.startsWith("G-");
