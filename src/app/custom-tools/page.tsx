@@ -14,7 +14,7 @@ import { withBrand } from "@/lib/seo";
  */
 const HIRE_URL = process.env.NEXT_PUBLIC_HIRE_URL || "https://www.fiverr.com/s/r3x7oVK";
 const WHATSAPP = (process.env.NEXT_PUBLIC_WHATSAPP ?? "").replace(/\D/g, "");
-const HIRE_EMAIL = process.env.NEXT_PUBLIC_HIRE_EMAIL ?? "";
+const HIRE_EMAIL = process.env.NEXT_PUBLIC_HIRE_EMAIL || "ashwin@neuraventis.io";
 
 const title = "Custom Calculators & Quote Tools for Your Website";
 const description =

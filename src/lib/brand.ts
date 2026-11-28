@@ -65,15 +65,14 @@ export const TOOL_COUNT_LABEL = `${TOOL_COUNT} tools`;
 /**
  * Published contact addresses.
  *
- * IMPORTANT: toolmint.tools has no MX record, so mail to these addresses
- * bounces. Until DNS is configured (see docs/DNS-EMAIL.md) `contactWorks`
- * stays false and the UI must not present them as a working channel.
+ * The owner's working inbox. (toolmint.tools itself has no MX record, so
+ * @toolmint.tools addresses would bounce — see docs/DNS-EMAIL.md.)
  */
 export const CONTACT = {
-  general: "hello@toolmint.tools",
-  partnerships: "partnerships@toolmint.tools",
-  /** Flip to true only once a test message has actually been received. */
-  contactWorks: false,
+  general: "ashwin@neuraventis.io",
+  partnerships: "ashwin@neuraventis.io",
+  /** Confirmed working by the owner, Nov 2026. */
+  contactWorks: true,
 } as const;
 
 /**
