@@ -123,9 +123,11 @@ export default async function BlogPostPage({ params }: Props) {
               <h2 className="font-display text-xl font-bold tracking-tight text-foreground">
                 {section.heading}
               </h2>
-              <p className="mt-3 text-sm leading-7" style={{ color: "var(--muted)" }}>
-                {section.body}
-              </p>
+              {section.body ? (
+                <p className="mt-3 text-sm leading-7" style={{ color: "var(--muted)" }}>
+                  {section.body}
+                </p>
+              ) : null}
               {section.list && section.list.length > 0 ? (
                 <ul className="mt-3 space-y-1.5 text-sm" style={{ color: "var(--muted)" }}>
                   {section.list.map((item) => (

@@ -1,6 +1,6 @@
 export type BlogSection = {
   heading: string;
-  body: string;
+  body?: string;
   list?: string[];
 };
 export type BlogPost = {
@@ -11,6 +11,122 @@ export type BlogPost = {
   relatedToolSlugs: string[]; relatedPostSlugs?: string[];
 };
 export const blogPosts: BlogPost[] = [
+  {
+    slug: "how-to-make-an-invoice",
+    title: "How to Make an Invoice: A Step-by-Step Guide (With Free Template)",
+    metaTitle: "How to Make an Invoice – Step-by-Step Guide + Free Template",
+    description: "Exactly what to put on an invoice, in what order, with a worked example — then make yours free as a PDF in under a minute.",
+    publishedAt: "2026-11-28", category: "Invoicing", readTime: 7,
+    excerpt: "Everything an invoice needs, why each part matters, and the small details that get you paid faster.",
+    intro: "An invoice is a request for payment. It has one job: make it easy for your client to pay you the right amount, on time, without asking a single question. Most late payments trace back to something missing — no due date, no payment details, a vague description. This guide walks through each part of an invoice in the order it appears, with a worked example, and the habits that get invoices paid faster.",
+    sections: [
+      { heading: "1. Put “Invoice” and a unique number at the top", body: "Label the document clearly as an invoice and give it a number that you never reuse, such as INV-0001, INV-0002. Many businesses add the year (INV-2026-014). The number lets both of you refer to this exact bill in emails, bank transfers and your accounts. If you are registered for VAT or GST, the title usually needs to say “Tax Invoice” — check your tax authority's rules." },
+      { heading: "2. Add your details and your client's details", body: "Your side: business or trading name, address, email, phone and — if you have one — your tax registration number. Your client's side: their company name, the person or department that pays invoices, and their billing address. Large companies often route invoices to an accounts-payable inbox, so ask your contact where invoices should go before you send the first one." },
+      { heading: "3. Set the invoice date and a clear due date", body: "The invoice date is the day you issue it. The due date is when you expect to be paid. Write an actual date (“Due 12 December 2026”) rather than only “Net 14”, because a date is harder to ignore. Common terms are Net 7, 14 or 30. If the client gave you a purchase-order (PO) number, put it in a Reference field — many companies cannot pay an invoice without it." },
+      { heading: "4. List each item or service on its own line", body: "Each line should say what was done, how much of it, the rate and the line total. Specific descriptions get approved faster than vague ones.", list: [
+        "Good: “Website redesign – milestone 2 of 3 (5 pages built, CMS set up)”",
+        "Good: “Plumbing labour – replace water heater valve (1.5 hours)”",
+        "Vague: “Work done in November”",
+      ] },
+      { heading: "5. Show subtotal, discount, tax and total", body: "Below the lines, show the subtotal, any discount, tax with its rate (for example “VAT 20%”), shipping or other charges, and the total due. If the client already paid a deposit, show it as “Amount paid” and make the remaining “Balance due” the most prominent number on the page." },
+      { heading: "6. Tell the client exactly how to pay", body: "This is the most commonly forgotten part. Write your bank name, account name and IBAN or account number, or your PayPal, Payoneer or Wise details — whatever your client can actually use. If you accept card payments, add a payment link. Every extra step you remove makes payment more likely to happen on time." },
+      { heading: "7. Add short terms and a thank-you note", body: "One or two lines are enough: the payment deadline, any late-payment fee you agreed in your contract, and a thank-you. A short, friendly note measurably improves how clients respond to reminders later." },
+      { heading: "Worked example", body: "Invoice INV-0042, dated 28 November 2026, due 12 December 2026, reference PO-7781. From: Ashwin Web Studio, Lahore. Bill to: Acme Ltd, Accounts Payable, London. Lines: Website redesign milestone 2 — 1 × 1,200 = 1,200; Hosting, 12 months — 12 × 15 = 180. Subtotal 1,380; discount 10% = −138; tax 0%; total 1,242. Payment: bank transfer to the IBAN shown. Terms: due within 14 days. You can create exactly this invoice in the free generator, which also remembers your details and next invoice number for next time." },
+      { heading: "Habits that get invoices paid faster", list: [
+        "Invoice the day the work is delivered, not at the end of the month.",
+        "Send it as a PDF (not a Word file) with the invoice number in the file name and email subject.",
+        "Agree payment terms before starting, and repeat them on the invoice.",
+        "Send a polite reminder two days before the due date and on the due date.",
+        "For new clients and large projects, take a deposit before you start.",
+      ] },
+    ],
+    faqs: [
+      { q: "What is the minimum an invoice must include?", a: "At minimum: the word Invoice, a unique invoice number, the date, your details, the client's details, a description of what was supplied, the amount due and how to pay. VAT- or GST-registered businesses usually need extra details such as tax numbers and the tax amount." },
+      { q: "Can I make an invoice without accounting software?", a: "Yes. A free online invoice generator produces a professional PDF in a minute. Accounting software becomes worthwhile when you send many invoices a month or need automatic reminders and reports." },
+      { q: "Should invoices be PDF or Word?", a: "PDF. It looks the same on every device, can't be edited by accident, and is what accounts teams expect." },
+      { q: "What if I made a mistake on an invoice I already sent?", a: "Don't edit and resend the same number. Issue a credit note that cancels or reduces the original, then send a corrected invoice with a new number." },
+    ],
+    relatedToolSlugs: ["invoice-generator", "tax-invoice-generator", "payment-due-date-calculator", "receipt-generator"],
+    relatedPostSlugs: ["invoice-vs-receipt-vs-quote-vs-proforma", "how-to-get-clients-to-pay-invoices-on-time"],
+  },
+  {
+    slug: "invoice-vs-receipt-vs-quote-vs-proforma",
+    title: "Invoice vs Receipt vs Quote vs Proforma Invoice: Which Do You Need?",
+    metaTitle: "Invoice vs Receipt vs Quote vs Proforma – What's the Difference?",
+    description: "A plain-English comparison of quotes, estimates, proforma invoices, invoices, tax invoices, receipts, credit notes, purchase orders and delivery notes.",
+    publishedAt: "2026-11-28", category: "Invoicing", readTime: 6,
+    excerpt: "Nine business documents, what each one is for, and the order they're sent in.",
+    intro: "Small businesses send the same handful of documents over and over, but the names get mixed up — and using the wrong one can delay payment or cause tax problems. The simplest way to remember them is by when they're sent: before the sale, at the sale, and after payment.",
+    sections: [
+      { heading: "Before the work: quote, estimate, proforma invoice", list: [
+        "Quote (quotation): a fixed price for a defined scope, valid until a stated date. If the client accepts, that's the price.",
+        "Estimate: your best informed guess. The final price can change, usually within a stated range such as ±10%.",
+        "Proforma invoice: looks like an invoice but is not a demand for payment. It is used to request advance payment, arrange financing or a letter of credit, or apply for an import permit.",
+        "Purchase order (PO): sent by the buyer to the supplier to confirm what they are ordering and at what price.",
+      ] },
+      { heading: "When the work is delivered: invoice, tax invoice, delivery note", list: [
+        "Invoice: the request for payment, with a due date and payment details.",
+        "Tax invoice: an invoice that meets your VAT or GST rules — typically showing your tax registration number, the tax rate and tax amount — so a registered customer can reclaim the tax.",
+        "Delivery note (packing slip / delivery challan): travels with goods and lists items and quantities, without prices, for the receiver to check and sign.",
+      ] },
+      { heading: "After payment or a change: receipt, credit note", list: [
+        "Receipt: proof that payment was received. Sales receipts are itemised for on-the-spot sales; cash receipts record cash payments.",
+        "Credit note: reduces or cancels an invoice you already issued — for a refund, return, overcharge or mistake. It references the original invoice number.",
+      ] },
+      { heading: "The typical order", body: "Quote or estimate → (purchase order from the client) → work or delivery, with a delivery note for goods → invoice or tax invoice → payment → receipt if the client needs one. A proforma invoice slots in before payment when money is needed up front, and a credit note only appears if something has to be corrected." },
+      { heading: "Common mistakes", list: [
+        "Sending a proforma invoice and expecting it to be paid like a normal invoice — some clients' systems won't process it.",
+        "Editing an invoice after sending it instead of issuing a credit note.",
+        "Calling something a tax invoice when you are not registered for VAT or GST.",
+        "Giving an “estimate” when the client expects a fixed price — call it a quote if the price is fixed.",
+      ] },
+    ],
+    faqs: [
+      { q: "Is a receipt the same as an invoice?", a: "No. An invoice asks for payment; a receipt confirms payment was made. A paid invoice marked “PAID” can work as a receipt for many small purchases, but a separate receipt is clearer." },
+      { q: "Is a quote legally binding?", a: "Once a client accepts a quote, it can form part of the contract in many countries, which is why the scope and validity date should be clear. This is general information, not legal advice." },
+      { q: "Do I need a purchase order to invoice a company?", a: "Not always, but many larger companies require a PO number on every invoice. Ask before you start work." },
+    ],
+    relatedToolSlugs: ["quotation-generator", "proforma-invoice-generator", "invoice-generator", "receipt-generator"],
+    relatedPostSlugs: ["how-to-make-an-invoice", "how-to-get-clients-to-pay-invoices-on-time"],
+  },
+  {
+    slug: "how-to-get-clients-to-pay-invoices-on-time",
+    title: "How to Get Clients to Pay Invoices on Time: 12 Practical Tactics",
+    metaTitle: "How to Get Clients to Pay on Time – 12 Tactics for Freelancers",
+    description: "Twelve practical ways freelancers and small businesses can get invoices paid faster, from payment terms and deposits to reminders and late fees.",
+    publishedAt: "2026-11-28", category: "Invoicing", readTime: 7,
+    excerpt: "Late payment is usually a process problem, not a client problem. Here's how to fix the process.",
+    intro: "Most clients who pay late aren't trying to avoid paying. The invoice reached the wrong person, didn't have a PO number, had no clear due date, or simply slipped down someone's to-do list. That's good news: most of it is fixable on your side, before the work even starts.",
+    sections: [
+      { heading: "Before you start the work", list: [
+        "1. Agree payment terms in writing — the due period, the currency, how they pay and any late fee.",
+        "2. Take a deposit from new clients and on large projects. 30–50% up front is common.",
+        "3. Ask who processes invoices and whether they need a PO number, a supplier form or a tax ID from you.",
+        "4. For long projects, bill by milestone so you are never owed months of work.",
+      ] },
+      { heading: "When you send the invoice", list: [
+        "5. Invoice immediately on delivery. Every day you wait is a day added to when you're paid.",
+        "6. Use a specific due date, not just “Net 30” or “due on receipt”.",
+        "7. Make paying effortless: bank details, PayPal, Payoneer or a card payment link right on the invoice.",
+        "8. Describe each line clearly and include the PO or reference number so approval doesn't stall.",
+      ] },
+      { heading: "After you send it", list: [
+        "9. Send a friendly reminder two or three days before the due date.",
+        "10. Follow up on the due date, then 7 and 14 days after, each time attaching the invoice again.",
+        "11. Offer a small early-payment discount (for example 2/10 net 30) if cash flow matters more than the margin.",
+        "12. Apply the late fee you agreed — and issue it on a new invoice that references the original.",
+      ] },
+      { heading: "A reminder email that works", body: "Subject: Invoice INV-0042 due Friday 12 December. Body: Hi Sam, a quick reminder that invoice INV-0042 for 1,242 is due this Friday. I've attached it again, and bank details are on page 1. Let me know if you need anything from me to get it processed. Thanks! — Short, specific, and it makes the next step obvious." },
+      { heading: "When a client still doesn't pay", body: "Pause further work until the account is up to date, and say so politely. Put your request in writing with the amount, the invoice number and the original due date. If you have a contract, refer to its payment clause. For larger amounts, a formal letter before action or a small-claims process may be appropriate — rules differ by country, so check local guidance." },
+    ],
+    faqs: [
+      { q: "What are the best payment terms for freelancers?", a: "Net 7 or Net 14 for small clients, with a deposit up front on new projects. Larger companies often insist on Net 30 — agree it before starting and put the exact due date on every invoice." },
+      { q: "Do late fees actually work?", a: "They work best as a deterrent written into your terms. Many freelancers rarely charge them, but clients who see them on the invoice tend to pay on time." },
+      { q: "How soon should I send a reminder?", a: "A friendly reminder a few days before the due date prevents many late payments. Follow up on the due date and again a week later." },
+    ],
+    relatedToolSlugs: ["late-payment-fee-calculator", "payment-due-date-calculator", "invoice-generator", "freelance-rate-calculator"],
+    relatedPostSlugs: ["how-to-make-an-invoice", "invoice-vs-receipt-vs-quote-vs-proforma"],
+  },
   {
     slug: "how-to-compress-pdf-without-losing-quality",
     title: "How to Compress a PDF Without Losing Quality",

@@ -19,12 +19,14 @@ export const metadata: Metadata = {
 };
 
 const businessTools = [
+  { name: "Freelance Rate Calculator", href: "/tools/freelance-rate-calculator", desc: "What you need to charge per hour." },
+  { name: "Late Payment Fee Calculator", href: "/tools/late-payment-fee-calculator", desc: "Interest on overdue invoices." },
+  { name: "Payment Due Date Calculator", href: "/tools/payment-due-date-calculator", desc: "Net 30, Net 60 and 2/10 terms." },
   { name: "Profit Margin Calculator", href: "/tools/profit-margin-calculator", desc: "Price your work so it actually pays." },
   { name: "Break-even Calculator", href: "/tools/breakeven-calculator", desc: "How many sales until you're in profit." },
   { name: "GST / VAT Calculator", href: "/tools/gst-calculator", desc: "Add or remove tax from any price." },
   { name: "Work Hours Calculator", href: "/tools/work-hours-calculator", desc: "Total your billable hours and pay." },
   { name: "Number to Words", href: "/tools/number-to-words", desc: "Write amounts in words for cheques and receipts." },
-  { name: "ROI Calculator", href: "/tools/roi-calculator", desc: "Check if an investment is worth it." },
 ];
 
 const pdfTools = [

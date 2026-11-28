@@ -77,7 +77,7 @@ const categories: Category[] = [
     id: "biz",
     icon: "\u{1F9FE}",
     name: "Invoices & Receipts",
-    count: 12,
+    count: 15,
     color: "bg-indigo-400/15 text-indigo-300",
     tools: [
       { name: "Invoice Generator", desc: "Make a PDF invoice", href: "/tools/invoice-generator", badge: "Hot" },
@@ -92,6 +92,9 @@ const categories: Category[] = [
       { name: "Sales Receipt", desc: "Itemised paid sale", href: "/tools/sales-receipt-generator", badge: "New" },
       { name: "Cash Receipt", desc: "Proof of cash payment", href: "/tools/cash-receipt-generator", badge: "New" },
       { name: "Invoice Templates", desc: "18 professions, pre-filled", href: "/invoice-templates", badge: "New" },
+      { name: "Freelance Rate Calculator", desc: "What should I charge?", href: "/tools/freelance-rate-calculator", badge: "New" },
+      { name: "Late Payment Fee Calculator", desc: "Interest on overdue invoices", href: "/tools/late-payment-fee-calculator", badge: "New" },
+      { name: "Payment Due Date Calculator", desc: "Net 30, Net 60, 2/10", href: "/tools/payment-due-date-calculator", badge: "New" },
     ],
   },
   {

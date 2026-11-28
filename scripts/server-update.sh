@@ -15,3 +15,5 @@ pm2 save
 sleep 5
 code="$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3001/)"
 echo "Website responded with HTTP $code (200 = OK)."
+# Tell Bing / ChatGPT search / Copilot about new and changed pages.
+node scripts/indexnow.mjs || echo "IndexNow ping failed (not critical)."

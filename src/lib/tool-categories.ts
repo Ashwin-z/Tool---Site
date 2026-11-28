@@ -29,6 +29,9 @@ export const toolCategories: ToolCategory[] = [
       { name: "Credit Note Generator", slug: "credit-note-generator", desc: "Reduce or cancel an invoice properly with a numbered credit note." },
       { name: "Sales Receipt Generator", slug: "sales-receipt-generator", desc: "Itemised receipt for a sale paid on the spot." },
       { name: "Cash Receipt Generator", slug: "cash-receipt-generator", desc: "Record a cash payment with a signed, numbered receipt." },
+      { name: "Freelance Rate Calculator", slug: "freelance-rate-calculator", desc: "Work out the minimum hourly and day rate you need to charge as a freelancer." },
+      { name: "Late Payment Fee Calculator", slug: "late-payment-fee-calculator", desc: "Calculate interest and fees on an overdue invoice and bill them in one click." },
+      { name: "Payment Due Date Calculator", slug: "payment-due-date-calculator", desc: "Exact due dates for Net 30, Net 60, EOM and 2/10 net 30 payment terms." },
     ],
   },
   {
@@ -203,6 +206,9 @@ export function getToolBySlug(slug: string): ToolInfo | undefined {
 
 /** Custom related tools map — 4 curated links per tool for optimal internal linking */
 export const toolRelatedMap: Record<string, string[]> = {
+  "freelance-rate-calculator": ["invoice-generator", "quotation-generator", "profit-margin-calculator", "work-hours-calculator"],
+  "late-payment-fee-calculator": ["invoice-generator", "payment-due-date-calculator", "credit-note-generator", "receipt-generator"],
+  "payment-due-date-calculator": ["invoice-generator", "late-payment-fee-calculator", "quotation-generator", "freelance-rate-calculator"],
   "compress-pdf": ["merge-pdf", "split-pdf", "pdf-to-jpg", "edit-pdf"],
   "merge-pdf": ["compress-pdf", "split-pdf", "image-to-pdf", "pdf-to-word"],
   "split-pdf": ["merge-pdf", "compress-pdf", "pdf-to-text", "rotate-pdf"],

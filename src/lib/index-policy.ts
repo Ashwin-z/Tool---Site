@@ -39,7 +39,7 @@ export const NOINDEX_TOOL_SLUGS = new Set<string>([
  * does with its documents, plus the business-calculation guides.
  * Everything else is noindexed.
  */
-const KEEP_BLOG_CATEGORIES = new Set<string>(["PDF Tools"]);
+const KEEP_BLOG_CATEGORIES = new Set<string>(["PDF Tools", "Invoicing"]);
 const KEEP_BLOG_SLUGS = new Set<string>([
   "how-to-write-number-in-words-for-cheque",
   "how-to-remove-gst-from-price-calculator",

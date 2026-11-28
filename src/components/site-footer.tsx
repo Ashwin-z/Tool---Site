@@ -3,75 +3,58 @@ import BrandMark from "@/components/brand-mark";
 
 const footerColumns = [
   {
+    title: "Invoices & Receipts",
+    links: [
+      { label: "Invoice Generator", href: "/tools/invoice-generator" },
+      { label: "Quotation Generator", href: "/tools/quotation-generator" },
+      { label: "Receipt Generator", href: "/tools/receipt-generator" },
+      { label: "Estimate Generator", href: "/tools/estimate-generator" },
+      { label: "Tax Invoice (VAT/GST)", href: "/tools/tax-invoice-generator" },
+      { label: "Purchase Order", href: "/tools/purchase-order-generator" },
+      { label: "All documents", href: "/tools/business-documents" },
+    ],
+  },
+  {
+    title: "Invoice Templates",
+    links: [
+      { label: "Freelance Web Developer", href: "/invoice-templates/freelance-web-developer" },
+      { label: "Photography", href: "/invoice-templates/photographer" },
+      { label: "Graphic Designer", href: "/invoice-templates/graphic-designer" },
+      { label: "Contractor", href: "/invoice-templates/contractor" },
+      { label: "Cleaning Service", href: "/invoice-templates/cleaning-service" },
+      { label: "All templates", href: "/invoice-templates" },
+    ],
+  },
+  {
+    title: "Freelancer Calculators",
+    links: [
+      { label: "Freelance Rate", href: "/tools/freelance-rate-calculator" },
+      { label: "Late Payment Fee", href: "/tools/late-payment-fee-calculator" },
+      { label: "Payment Due Date", href: "/tools/payment-due-date-calculator" },
+      { label: "Profit Margin", href: "/tools/profit-margin-calculator" },
+      { label: "GST / VAT", href: "/tools/gst-calculator" },
+      { label: "Break-even", href: "/tools/breakeven-calculator" },
+    ],
+  },
+  {
     title: "PDF Tools",
     links: [
-      { label: "Compress PDF", href: "/tools/compress-pdf" },
+      { label: "Sign PDF", href: "/tools/sign-pdf" },
       { label: "Merge PDF", href: "/tools/merge-pdf" },
-      { label: "Split PDF", href: "/tools/split-pdf" },
+      { label: "Compress PDF", href: "/tools/compress-pdf" },
       { label: "Protect PDF", href: "/tools/protect-pdf" },
-      { label: "Unlock PDF", href: "/tools/unlock-pdf" },
-      { label: "Redact PDF", href: "/tools/redact-pdf" },
-      { label: "Compare PDF", href: "/tools/compare-pdf" },
       { label: "Image to PDF", href: "/tools/image-to-pdf" },
-      { label: "HTML to PDF", href: "/tools/html-to-pdf" },
-      { label: "PDF to Text (OCR)", href: "/tools/pdf-to-text" },
+      { label: "All PDF tools", href: "/tools/pdf-tools" },
     ],
   },
   {
-    title: "Image Tools",
+    title: "ToolMint",
     links: [
-      { label: "Image Compressor", href: "/tools/image-compressor" },
-      { label: "Image Resizer", href: "/tools/image-resizer" },
-      { label: "Image Converter", href: "/tools/image-converter" },
-      { label: "Image to Text", href: "/tools/image-to-text" },
-      { label: "PNG to JPG", href: "/tools/png-to-jpg" },
-    ],
-  },
-  {
-    title: "Calculators",
-    links: [
-      { label: "Percentage Calc", href: "/tools/percentage-calculator" },
-      { label: "Age Calculator", href: "/tools/age-calculator" },
-      { label: "BMI Calculator", href: "/tools/bmi-calculator" },
-      { label: "EMI Calculator", href: "/tools/loan-emi-calculator" },
-      { label: "Profit Margin", href: "/tools/profit-margin-calculator" },
-      { label: "ROI Calculator", href: "/tools/roi-calculator" },
-      { label: "GST / Tax Calc", href: "/tools/gst-calculator" },
-      { label: "Calorie Calc", href: "/tools/calorie-calculator" },
-      { label: "Palworld Breeding", href: "/tools/palworld-breeding-calculator" },
-    ],
-  },
-  {
-    title: "Text Tools",
-    links: [
-      { label: "Word Counter", href: "/tools/word-counter" },
-      { label: "Case Converter", href: "/tools/text-case-converter" },
-      { label: "Text Compare", href: "/tools/text-compare" },
-      { label: "Text Reverser", href: "/tools/text-reverser" },
-      { label: "Whitespace Remover", href: "/tools/whitespace-remover" },
-      { label: "Grammar Checker", href: "/tools/grammar-checker" },
-    ],
-  },
-  {
-    title: "Dev Tools",
-    links: [
-      { label: "JSON Formatter", href: "/tools/json-formatter" },
-      { label: "Code Snippet", href: "/tools/code-snippet" },
-      { label: "Python Editor", href: "/tools/python-code-editor" },
-      { label: "Base64 Encoder", href: "/tools/base64-encoder-decoder" },
-      { label: "Password Gen", href: "/tools/password-generator" },
-      { label: "URL Encoder", href: "/tools/url-encoder-decoder" },
-    ],
-  },
-  {
-    title: "SEO Tools",
-    links: [
-      { label: "Meta Tag Gen", href: "/tools/meta-tag-generator" },
-      { label: "Meta Length Check", href: "/tools/meta-title-description-checker" },
-      { label: "Sitemap Gen", href: "/tools/sitemap-generator" },
-      { label: "Robots.txt", href: "/tools/robots-txt-generator" },
-      { label: "Keyword Density", href: "/tools/keyword-density" },
-      { label: "OG Generator", href: "/tools/og-tag-generator" },
+      { label: "Custom calculators for your site", href: "/custom-tools" },
+      { label: "Guides", href: "/blog" },
+      { label: "All tools", href: "/tools" },
+      { label: "About", href: "/about" },
+      { label: "Contact", href: "/contact" },
     ],
   },
 ];
@@ -87,7 +70,7 @@ export default function SiteFooter() {
               Tool<span className="text-[#6c63ff]">Mint</span>
             </Link>
             <p className="max-w-xs text-sm leading-7" style={{ color: "var(--muted)" }}>
-              Free online tools for practical daily work, from PDF cleanup to quick calculators and browser-based utilities.
+              Free invoice, quote and receipt generators for freelancers and small businesses — plus the calculators and PDF tools that go with them.
             </p>
           </div>
 

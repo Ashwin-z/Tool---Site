@@ -3,9 +3,9 @@ import Link from "next/link";
 import { blogPosts } from "@/lib/blog-posts";
 
 export const metadata: Metadata = {
-  title: { absolute: "Free Online Tool Guides, Tips & How-Tos – ToolMint Blog" },
+  title: { absolute: "Invoicing & Freelancer Guides – ToolMint" },
   description:
-    "Step-by-step guides for PDF tools, image editing, calculators, SEO, developer utilities, converters, and more. Written for people who need a clear answer fast.",
+    "Practical guides for freelancers and small businesses: how to make an invoice, which document to send, getting paid on time, and handling PDFs.",
   keywords: [
     "free online tool guides",
     "pdf tips and tricks",
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/blog" },
   openGraph: {
     images: ["/opengraph-image"],
-    title: "Free Online Tool Guides, Tips & How-Tos | ToolMint Blog",
+    title: "Invoicing & Freelancer Guides | ToolMint",
     description:
       "Step-by-step guides for PDF tools, image editing, calculators, SEO, developer utilities, and more. No fluff — clear answers fast.",
     url: "/blog",
@@ -27,6 +27,7 @@ export const metadata: Metadata = {
 };
 
 const categoryColors: Record<string, string> = {
+  Invoicing: "bg-emerald-400/15 text-emerald-300",
   "PDF Tools": "bg-[#6c63ff]/15 text-[#bdb8ff]",
   "Image Tools": "bg-emerald-500/15 text-emerald-300",
   "Text Tools": "bg-amber-500/15 text-amber-300",

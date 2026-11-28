@@ -12,7 +12,7 @@ import { withBrand } from "@/lib/seo";
  *   NEXT_PUBLIC_WHATSAPP       international number, digits only, e.g. 923001234567
  *   NEXT_PUBLIC_HIRE_EMAIL     an inbox that actually receives mail
  */
-const HIRE_URL = process.env.NEXT_PUBLIC_HIRE_URL ?? "";
+const HIRE_URL = process.env.NEXT_PUBLIC_HIRE_URL || "https://www.fiverr.com/s/r3x7oVK";
 const WHATSAPP = (process.env.NEXT_PUBLIC_WHATSAPP ?? "").replace(/\D/g, "");
 const HIRE_EMAIL = process.env.NEXT_PUBLIC_HIRE_EMAIL ?? "";
 
@@ -104,7 +104,7 @@ const faqs = [
 
 function Contact() {
   const links: { label: string; href: string; primary?: boolean }[] = [];
-  if (HIRE_URL) links.push({ label: "Order on Fiverr / Upwork", href: HIRE_URL, primary: true });
+  if (HIRE_URL) links.push({ label: "Order on Fiverr", href: HIRE_URL, primary: true });
   if (WHATSAPP)
     links.push({
       label: "Message on WhatsApp",
