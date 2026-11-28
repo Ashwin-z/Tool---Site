@@ -41,6 +41,10 @@ Ubuntu 24.04 or order a new Linux VPS and cancel the Windows one after the move.
 
 ### 2. Set up the server (Ubuntu 24.04)
 
+**Easiest:** copy `scripts/server-setup.sh` to the server and run it as root. It does everything below plus the SoftEther VPN, firewall and swap. Later deploys: `bash /srv/toolmint/scripts/server-update.sh`.
+
+Manual steps, for reference:
+
 ```bash
 # as root
 apt update && apt -y upgrade
