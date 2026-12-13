@@ -4,9 +4,10 @@
 # install/build or the site doesn't answer afterwards, it rolls back to the
 # previous working version automatically.
 #
-# ONE-TIME SETUP (on the server, as root):
-#   chmod +x /srv/toolmint/scripts/server-autodeploy.sh
-#   (crontab -l 2>/dev/null; echo '*/30 * * * * bash /srv/toolmint/scripts/server-autodeploy.sh >> /var/log/toolmint-autodeploy.log 2>&1') | crontab -
+# ONE-TIME SETUP (on the server, as root) - paste this single line:
+#   (crontab -l 2>/dev/null | grep -v toolmint-ad; echo '*/30 * * * * cd /srv/toolmint && git fetch -q origin relaunch-invoice-generator && git show FETCH_HEAD:scripts/server-autodeploy.sh > /tmp/toolmint-ad.sh && bash /tmp/toolmint-ad.sh >> /var/log/toolmint-autodeploy.log 2>&1') | crontab - && echo AUTO-DEPLOY ON
+# The cron line always runs the newest version of this script straight from GitHub,
+# so it needs no execute permission and picks up fixes automatically.
 #
 # Check what it did:   tail -50 /var/log/toolmint-autodeploy.log
 # Turn it off:         crontab -e   (delete the toolmint-autodeploy line)
