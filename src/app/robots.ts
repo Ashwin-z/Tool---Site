@@ -20,6 +20,14 @@ const AI_AGENTS = [
   "Bingbot",
   "CCBot",
   "meta-externalagent",
+  // Added Dec 2026: more assistants and answer engines.
+  "Applebot",
+  "Amazonbot",
+  "DuckAssistBot",
+  "MistralAI-User",
+  "YouBot",
+  "cohere-ai",
+  "Meta-ExternalFetcher",
 ];
 
 export default function robots(): MetadataRoute.Robots {

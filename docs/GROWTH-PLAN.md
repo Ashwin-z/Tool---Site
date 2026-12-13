@@ -1,0 +1,135 @@
+# ToolMint growth plan — Dec 2026 to Mar 2027
+
+Written 2026-12-13. This is the plan the **daily scheduled task** follows. Each run
+picks the first unchecked item below, does one focused piece of it, ticks it off
+(or notes progress), and writes an entry in `docs/DAILY-LOG.md`.
+
+## Where we actually are
+
+- The old "79 generic tools" site earned ~17 clicks in 6 months (avg position ~47).
+- On ~28 Nov 2026 the site relaunched as a **free invoice / quote / receipt generator
+  for freelancers & small businesses** (see `RELAUNCH-PLAN.md`). The Search Console
+  chart covering Sep–Dec is almost entirely the *old* site. The relaunch is ~2 weeks old.
+- Decision: **do not change niche again.** Switching topics every few months resets
+  Google's understanding of the site. Business-document searches have buyer intent and
+  higher ad rates than word counters. We build on this instead.
+
+## Strategy in one line
+
+Win searches where competition is weaker: **the same invoice / quote / receipt tools,
+fully translated into other languages** (whole page and tool UI, not just meta tags),
+plus steady quality improvements on the English pages.
+
+### Why full translation, not just meta tags
+Google ranks a page in a language only if the *page content* is in that language.
+A Spanish title on an English page is a mismatch and usually ranks nowhere. Each
+locale gets its own URL, translated UI, translated copy and FAQ, local tax terms,
+a sensible default currency, and `hreflang` links between versions.
+
+### Language priority (and why not Russian first)
+| Locale | Path | Main search terms | Why |
+|---|---|---|---|
+| Spanish | `/es/` | generador de facturas, recibo, presupuesto/cotización | Huge market (Spain + LatAm), many weak competitors |
+| Portuguese (BR) | `/pt/` | gerador de recibo, fatura, orçamento | Brazil is large; "recibo" searches are big |
+| Indonesian | `/id/` | invoice, kwitansi, nota | "kwitansi" is a very common search, low competition |
+| German | `/de/` | Rechnung erstellen, Rechnungsvorlage, Angebot | High ad rates; needs legal care (§19 UStG note) |
+| French | `/fr/` | facture, devis, reçu | High ad rates; TVA wording ("TVA non applicable, art. 293 B du CGI") |
+| Italian / Turkish | `/it/`, `/tr/` | fattura / fatura | Later, only if the first five show traction |
+
+**Russian is deliberately last.** Google AdSense has not served ads to users in Russia
+since March 2022 and Russia-based AdSense accounts were closed in 2024, so Russian
+traffic would earn ~nothing from ads, and Yandex (not Google) dominates search there.
+
+## Rules for every daily run (quality guardrails)
+1. One focused, *finished* change per day. Never leave half-wired code: the repo must
+   type-check (`node node_modules/typescript/bin/tsc --noEmit -p .`) at the end of the run.
+2. No mass-generated thin pages. Max **3 new indexable pages per day**, each genuinely
+   useful and fully translated by hand-quality writing. Google's "scaled content abuse"
+   policy punishes bulk auto-generated pages — this is what sank the 81 blog posts.
+3. Don't touch git (no commit/checkout/stash). The owner's PC commits and pushes
+   automatically (`scripts/windows/daily-push.bat`), and the server deploys
+   (`scripts/server-autodeploy.sh`). Read-only git (`git --no-optional-locks status/diff/log`) is fine.
+4. Never delete files (the folder blocks deletes). To retire something, noindex it via
+   `src/lib/index-policy.ts` or unlink it.
+5. Keep existing English URLs working. No URL changes without a 301 redirect.
+6. Legal/tax wording in DE/FR/ES/PT must be accurate; if unsure, keep it generic
+   and note it in the log for the owner.
+7. Log every run in `docs/DAILY-LOG.md`: what changed, files touched, what's next,
+   anything the owner must do.
+8. Mix the work: roughly every third run (or when the current roadmap item is blocked),
+   take the next unchecked item from **Traffic multipliers** instead of the language roadmap.
+
+## Roadmap
+
+### Weeks 1–2 (13–27 Dec): i18n foundation + Spanish
+- [ ] Design locale routing: `src/app/[locale]/...` or explicit `/es/...` folders; locale list in `src/lib/i18n.ts`; correct `<html lang>` per locale (root layout currently hard-codes `lang="en"`).
+- [ ] UI string dictionary for `business-doc-generator.tsx` (labels, buttons, placeholders, document headings printed on the PDF) with `en` as default and no behaviour change for English.
+- [ ] `hreflang` alternates (`metadata.alternates.languages`) + `x-default`, and alternates in `sitemap.ts`.
+- [ ] Spanish invoice generator `/es/generador-de-facturas` — full UI + page copy + FAQ + HowTo schema, default currency EUR with easy switch to MXN/COP/ARS/USD, tax label "IVA".
+- [ ] Spanish receipt `/es/generador-de-recibos` and quote `/es/generador-de-presupuestos` (note "cotización" used in LatAm — cover it in copy).
+- [ ] Language switcher in the header/footer (small, links to existing translations only).
+- [ ] Submit: add new URLs to sitemap; IndexNow ping runs on deploy.
+
+### Weeks 3–4 (28 Dec–10 Jan): Portuguese (BR)
+- [ ] `/pt/gerador-de-recibo`, `/pt/gerador-de-fatura` (Brazil uses "nota fiscal" for official tax invoices — explain clearly this is not an NF-e), `/pt/gerador-de-orcamento`. Default BRL.
+- [ ] Spanish: 3 translated profession templates (only professions with real demand).
+
+### Weeks 5–6 (11–24 Jan): Indonesian + German
+- [ ] `/id/buat-invoice`, `/id/kwitansi-online` (kwitansi layout: "Telah terima dari", "Uang sejumlah", terbilang in Indonesian words). Default IDR, PPN.
+- [ ] `/de/rechnung-erstellen`, `/de/angebot-erstellen`, `/de/quittung-erstellen`. Default EUR, "MwSt./USt.", optional Kleinunternehmer §19 UStG note.
+
+### Weeks 7–8 (25 Jan–7 Feb): French + review
+- [ ] `/fr/creer-une-facture`, `/fr/creer-un-devis`, `/fr/recu`. TVA, optional "TVA non applicable, art. 293 B du CGI".
+- [ ] Review: which locales get impressions (use any GSC export the owner drops in `docs/gsc/`). Double down on winners.
+
+### Weeks 9–12 (8 Feb–mid Mar): double down
+- [ ] More pages in the 1–2 best locales (templates, document types, "number to words" in that language for cheques/receipts).
+- [ ] English: improve pages that GSC shows on page 2 (positions 11–20) — better titles, FAQs, internal links.
+- [ ] Core Web Vitals / page weight pass on generator pages.
+- [ ] Consider `/it/` and `/tr/` if data supports it.
+
+## Traffic multipliers (added 13 Dec — the daily task works these in alongside the languages)
+
+AI crawlers: already done before this plan — `robots.ts` explicitly allows ChatGPT, Claude,
+Perplexity, Gemini, Copilot, Apple, Meta, Amazon, DuckDuckGo, Mistral and others; `/llms.txt`
+describes the site for AI assistants; IndexNow pings Bing/ChatGPT search/Yandex on every deploy.
+Keep `/llms.txt` updated whenever new sections or languages ship.
+
+- [ ] **Downloadable templates (Word, Excel, Google Sheets).** "invoice template word",
+      "receipt template excel", "quotation format excel" are among the largest searches in this niche,
+      and the site has no downloadable files. Build `/templates/<doc>-template-word|excel` pages that
+      generate a real .docx/.xlsx in the browser (the `docx` and `exceljs` packages are already
+      installed) plus a "use the online generator instead" call to action. Start with invoice,
+      receipt, quotation. Later: the same in each new language.
+- [ ] **Embeddable widget for backlinks.** A small "free invoice/GST/late-fee calculator" embed
+      (iframe snippet with a credit link) that bloggers and accountants can paste into their sites.
+      Each embed = a backlink, which is what the site lacks most (authority is the main reason pages sit on page 3–5).
+- [ ] **AI-answer-friendly pages.** On every generator page, a short plain-language "What is a
+      proforma invoice / credit note / …" answer box near the top, with clear definitions and a
+      table of required fields per country. AI assistants quote pages that answer directly.
+- [ ] **"How to write an invoice in <country>" guides** for the top countries of each locale
+      (required fields, tax wording) — max 1 per day, genuinely accurate, linked to the generator.
+- [ ] **Number-to-words in each language** (cheques/receipts: "cantidad en letra", "valor por extenso",
+      "terbilang", "Betrag in Worten") — reuse in the receipt generators.
+- [ ] **Speed:** check generator pages ship minimal JS; lazy-load the PDF library only on "Download".
+
+## Distribution (owner actions — needs accounts, the daily task can't do these)
+- [x] **Bing Webmaster Tools** (13 Dec): sitemap was already in (145 URLs). Found 0 impressions and the
+      invoice generator "Discovered but not crawled" — requested indexing for it and bulk-submitted 55 key URLs.
+      Re-check URL Inspection around 20 Dec. Bing IndexNow page showed no pings received — verify
+      `scripts/indexnow.mjs` actually runs on deploy (server-autodeploy.sh calls it).
+- [x] **SaaSHub** (13 Dec): listed as "ToolMint.tools" (the name "ToolMint" was taken by another product),
+      free queue, 4 categories, 11 competitors, description, pricing (Free), logo, screenshot. Pending approval
+      (1–12 weeks). Owner: verify the SaaSHub account email, then click Verify on the listing to speed it up.
+- [ ] List the site (free) on: AlternativeTo (as an alternative to Invoice Simple, Zoho Invoice,
+      invoice-generator.com), SaaSHub, Product Hunt (one launch day), and G2/Capterra free listing if accepted.
+- [ ] Answer real questions on Reddit (r/freelance, r/smallbusiness, r/Entrepreneur) and Quora
+      when someone asks for a free invoice tool — helpful answer first, link second, never spam.
+- [ ] When Spanish/Portuguese pages are live: share in Spanish/Portuguese freelancer Facebook groups.
+
+## Owner actions (the daily task can't do these)
+- [ ] **AdSense ad units:** check the site is approved in AdSense, create 2 Display units, put slot ids into `.env.production` on the server (`NEXT_PUBLIC_AD_SLOT_DOC`, `NEXT_PUBLIC_AD_SLOT_CONTENT`). Without these, no ad money at all.
+- [ ] **Auto-push from your PC:** run `scripts\windows\install-daily-push.bat` once.
+- [ ] **Auto-deploy on the server:** see the header of `scripts/server-autodeploy.sh` (one cron line).
+- [ ] **Fiverr gig** for custom calculators (draft in `RELAUNCH-PLAN.md`) — fastest real money.
+- [ ] Optional: once a week, export Search Console → Performance (last 28 days) and drop the CSV/zip into `docs/gsc/`. The daily task will use it.
