@@ -8,6 +8,8 @@
  * default wording, and the page copy around the tool.
  */
 
+import type { Locale } from "@/lib/i18n";
+
 export type DocKind =
   | "invoice"
   | "quote"
@@ -42,6 +44,8 @@ export type DocDraft = {
   currency: string;
   taxLabel: string;
   taxRate: number;
+  /** Income tax the client withholds (e.g. IRPF in Spain), as a % of the taxable amount. */
+  withholdingRate?: number;
   discountRate: number;
   shipping: number;
   amountPaid: number;
@@ -78,6 +82,10 @@ export type DocConfig = {
   /** Tax ID fields are prominent (tax invoice). */
   taxIdProminent: boolean;
   defaultTaxLabel: string;
+  /** Defaults for translated versions. English uses 0%, USD and "Bank transfer". */
+  defaultTaxRate?: number;
+  defaultCurrency?: string;
+  defaultPaymentMethod?: string;
   defaultNotes: string;
   defaultTerms: string;
   metaTitle: string;
@@ -89,6 +97,12 @@ export type DocConfig = {
   faqs: { q: string; a: string }[];
   related: string[];
 };
+
+/** The part of a config the generator itself needs (no page copy). */
+export type DocToolConfig = Omit<
+  DocConfig,
+  "name" | "shortDesc" | "metaTitle" | "metaDescription" | "h1" | "intro" | "keywords" | "mustInclude" | "faqs" | "related"
+>;
 
 export const CURRENCIES: { code: string; label: string }[] = [
   { code: "USD", label: "US Dollar (USD)" },
@@ -125,8 +139,9 @@ export const CURRENCIES: { code: string; label: string }[] = [
  * Format money. `pdfSafe` avoids symbols the built-in PDF fonts cannot draw
  * (₹, ₦, ₱ …) by falling back to the ISO code, so a PDF never shows a blank box.
  */
-export function formatMoney(value: number, currency: string, pdfSafe = false): string {
+export function formatMoney(value: number, currency: string, pdfSafe = false, locale: Locale = "en"): string {
   const safe = Number.isFinite(value) ? value : 0;
+  if (locale === "es") return formatMoneyEs(safe, currency);
   const latinSymbols: Record<string, string> = { USD: "$", EUR: "€", GBP: "£", JPY: "¥" };
   const number = new Intl.NumberFormat("en-US", {
     minimumFractionDigits: currency === "JPY" || currency === "IDR" ? 0 : 2,
@@ -148,11 +163,55 @@ export function formatMoney(value: number, currency: string, pdfSafe = false): s
   }
 }
 
+/**
+ * Spanish-speaking countries split on number style: Mexico, Peru, Central
+ * America and the Dominican Republic write 1,234.50; Spain and the rest of
+ * South America write 1.234,50. The currency tells us which to use.
+ */
+const ES_POINT_DECIMAL = new Set(["MXN", "PEN", "GTQ", "DOP", "HNL", "NIO", "USD", "GBP"]);
+const ES_NO_DECIMALS = new Set(["CLP", "PYG"]);
+/** Only symbols the built-in PDF fonts can draw, so screen and PDF match. */
+const ES_SYMBOLS: Record<string, string> = {
+  USD: "$",
+  MXN: "$",
+  COP: "$",
+  ARS: "$",
+  CLP: "$",
+  UYU: "$",
+  DOP: "RD$",
+  GTQ: "Q",
+  GBP: "£",
+  PEN: "S/\u00a0",
+  BOB: "Bs\u00a0",
+};
+
+function esNumber(absolute: number, currency: string, min: number, max: number): string {
+  const n = new Intl.NumberFormat("en-US", { minimumFractionDigits: min, maximumFractionDigits: max }).format(absolute);
+  if (ES_POINT_DECIMAL.has(currency)) return n;
+  return n.replace(/[,.]/g, (c) => (c === "," ? "." : ","));
+}
+
+function formatMoneyEs(value: number, currency: string): string {
+  const digits = ES_NO_DECIMALS.has(currency) ? 0 : 2;
+  const number = esNumber(Math.abs(value), currency, digits, digits);
+  const sign = value < 0 ? "-" : "";
+  if (currency === "EUR") return `${sign}${number}\u00a0€`;
+  return `${sign}${ES_SYMBOLS[currency] ?? `${currency}\u00a0`}${number}`;
+}
+
+/** Quantities and percentages: "1.5" in English, "1,5" where commas are decimal. */
+export function formatPlainNumber(value: number, currency: string, locale: Locale = "en"): string {
+  const safe = Number.isFinite(value) ? value : 0;
+  if (locale !== "es") return String(safe);
+  return `${safe < 0 ? "-" : ""}${esNumber(Math.abs(safe), currency, 0, 4)}`;
+}
+
 export type DocTotals = {
   subtotal: number;
   discount: number;
   taxable: number;
   tax: number;
+  withholding: number;
   shipping: number;
   total: number;
   paid: number;
@@ -168,10 +227,11 @@ export function computeTotals(d: DocDraft): DocTotals {
   const discount = round2((subtotal * (Number(d.discountRate) || 0)) / 100);
   const taxable = round2(subtotal - discount);
   const tax = round2((taxable * (Number(d.taxRate) || 0)) / 100);
+  const withholding = round2((taxable * (Number(d.withholdingRate) || 0)) / 100);
   const shipping = round2(Number(d.shipping) || 0);
-  const total = round2(taxable + tax + shipping);
+  const total = round2(taxable + tax - withholding + shipping);
   const paid = round2(Number(d.amountPaid) || 0);
-  return { subtotal, discount, taxable, tax, shipping, total, paid, balance: round2(total - paid) };
+  return { subtotal, discount, taxable, tax, withholding, shipping, total, paid, balance: round2(total - paid) };
 }
 
 export function todayISO(): string {
@@ -187,8 +247,10 @@ export function addDaysISO(iso: string, days: number): string {
   return new Date(d.getTime() - tz).toISOString().slice(0, 10);
 }
 
-export function formatDate(iso: string): string {
+export function formatDate(iso: string, locale: Locale = "en"): string {
   if (!iso) return "";
+  // dd/mm/yyyy everywhere Spanish is the main language.
+  if (locale === "es") return iso.split("-").reverse().join("/");
   const d = new Date(`${iso}T00:00:00`);
   if (Number.isNaN(d.getTime())) return iso;
   return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
@@ -196,7 +258,7 @@ export function formatDate(iso: string): string {
 
 const emptyParty = (): Party => ({ name: "", email: "", phone: "", address: "", taxId: "" });
 
-export function blankDraft(cfg: DocConfig): DocDraft {
+export function blankDraft(cfg: DocToolConfig): DocDraft {
   const date = todayISO();
   return {
     number: `${cfg.numberPrefix}0001`,
@@ -206,13 +268,13 @@ export function blankDraft(cfg: DocConfig): DocDraft {
     from: emptyParty(),
     to: emptyParty(),
     items: [{ description: "", quantity: 1, rate: 0 }],
-    currency: "USD",
+    currency: cfg.defaultCurrency ?? "USD",
     taxLabel: cfg.defaultTaxLabel,
-    taxRate: 0,
+    taxRate: cfg.defaultTaxRate ?? 0,
     discountRate: 0,
     shipping: 0,
     amountPaid: 0,
-    paymentMethod: cfg.showPayment ? "Bank transfer" : "",
+    paymentMethod: cfg.showPayment ? (cfg.defaultPaymentMethod ?? "Bank transfer") : "",
     notes: cfg.defaultNotes,
     terms: cfg.defaultTerms,
     logo: null,

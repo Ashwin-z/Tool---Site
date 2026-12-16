@@ -5,8 +5,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { analytics } from "@/lib/analytics";
 import {
   CURRENCIES,
-  type DocConfig,
   type DocDraft,
+  type DocToolConfig,
   type LineItem,
   type Party,
   addDaysISO,
@@ -14,10 +14,17 @@ import {
   computeTotals,
   formatDate,
   formatMoney,
+  formatPlainNumber,
   getDocConfig,
 } from "@/lib/business-docs";
+import { type Conversion, type DocUi, EN_UI, fill } from "@/lib/doc-ui";
 
-const PROFILE_KEY = "toolmint.business-profile.v1";
+/**
+ * English keeps its original key. Other languages get their own, because the
+ * saved tax name, currency and country would be wrong in another language.
+ */
+const profileKey = (locale: DocUi["locale"]) =>
+  locale === "en" ? "toolmint.business-profile.v1" : `toolmint.business-profile.${locale}.v1`;
 const TRANSFER_KEY = "toolmint.doc-transfer.v1";
 
 type SavedProfile = {
@@ -29,26 +36,36 @@ type SavedProfile = {
   accent: string;
   showCredit: boolean;
   nextNumbers: Record<string, number>;
+  country?: string;
+  withholdingRate?: number;
 };
 
+/** What one generator hands to the next. */
+type Transfer = Partial<DocDraft> & { country?: string };
+
 type Props = {
+  /** English document slug, or the translated slug when `config` is given. */
   slug: string;
+  /** Translated document config. Omit for English. */
+  config?: DocToolConfig;
+  /** Translated interface text. Omit for English. */
+  ui?: DocUi;
   /** Pre-filled values, e.g. from a profession template. */
   initial?: Partial<DocDraft>;
 };
 
-function readProfile(): SavedProfile | null {
+function readProfile(locale: DocUi["locale"]): SavedProfile | null {
   try {
-    const raw = window.localStorage.getItem(PROFILE_KEY);
+    const raw = window.localStorage.getItem(profileKey(locale));
     return raw ? (JSON.parse(raw) as SavedProfile) : null;
   } catch {
     return null;
   }
 }
 
-function writeProfile(p: SavedProfile) {
+function writeProfile(locale: DocUi["locale"], p: SavedProfile) {
   try {
-    window.localStorage.setItem(PROFILE_KEY, JSON.stringify(p));
+    window.localStorage.setItem(profileKey(locale), JSON.stringify(p));
   } catch {
     /* storage full or blocked — remembering details is a convenience only */
   }
@@ -95,11 +112,13 @@ function PartyFields({
   party,
   onChange,
   taxIdLabel,
+  ui,
 }: {
   title: string;
   party: Party;
   onChange: (p: Party) => void;
   taxIdLabel: string;
+  ui: DocUi;
 }) {
   const set = (k: keyof Party) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     onChange({ ...party, [k]: e.target.value });
@@ -109,18 +128,18 @@ function PartyFields({
         {title}
       </legend>
       <div className="grid gap-3">
-        <Field label="Name / business name">
+        <Field label={ui.partyName}>
           <input className={inputCls} style={inputStyle} value={party.name} onChange={set("name")} />
         </Field>
         <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="Email">
+          <Field label={ui.email}>
             <input className={inputCls} style={inputStyle} type="email" value={party.email} onChange={set("email")} />
           </Field>
-          <Field label="Phone">
+          <Field label={ui.phone}>
             <input className={inputCls} style={inputStyle} value={party.phone} onChange={set("phone")} />
           </Field>
         </div>
-        <Field label="Address">
+        <Field label={ui.address}>
           <textarea className={inputCls} style={inputStyle} rows={2} value={party.address} onChange={set("address")} />
         </Field>
         <Field label={taxIdLabel}>
@@ -135,11 +154,15 @@ function PartyFields({
 /* PDF rendering                                                        */
 /* ------------------------------------------------------------------ */
 
-async function renderPdf(cfg: DocConfig, d: DocDraft, showCredit: boolean): Promise<Blob> {
+/** Wording that depends on the chosen country as well as the language. */
+type PrintLabels = { docTitle: string; taxId: string; withholding: string };
+
+async function renderPdf(cfg: DocToolConfig, d: DocDraft, showCredit: boolean, ui: DocUi, labels: PrintLabels, words: string): Promise<Blob> {
   const { jsPDF } = await import("jspdf");
   const doc = new jsPDF({ unit: "mm", format: "a4" });
   const t = computeTotals(d);
-  const money = (n: number) => formatMoney(n, d.currency, true);
+  const money = (n: number) => formatMoney(n, d.currency, true, ui.locale);
+  const plain = (n: number) => formatPlainNumber(n, d.currency, ui.locale);
   const [ar, ag, ab] = hexToRgb(d.accent);
   const W = 210;
   const M = 16;
@@ -164,14 +187,14 @@ async function renderPdf(cfg: DocConfig, d: DocDraft, showCredit: boolean): Prom
   doc.setFont("helvetica", "bold");
   doc.setFontSize(20);
   doc.setTextColor(ar, ag, ab);
-  doc.text(cfg.docTitle, right, y + 7, { align: "right" });
+  doc.text(labels.docTitle, right, y + 7, { align: "right" });
   doc.setFontSize(9);
   doc.setTextColor(60, 60, 70);
   let my = y + 14;
   const meta: [string, string][] = [[cfg.numberLabel, d.number]];
-  meta.push([cfg.dateLabel, formatDate(d.date)]);
-  if (cfg.dueLabel && d.dueDate) meta.push([cfg.dueLabel, formatDate(d.dueDate)]);
-  if (d.reference) meta.push([cfg.kind === "credit-note" ? "Original invoice" : "Reference", d.reference]);
+  meta.push([cfg.dateLabel, formatDate(d.date, ui.locale)]);
+  if (cfg.dueLabel && d.dueDate) meta.push([cfg.dueLabel, formatDate(d.dueDate, ui.locale)]);
+  if (d.reference) meta.push([cfg.kind === "credit-note" ? ui.originalInvoice : ui.reference, d.reference]);
   for (const [k, v] of meta) {
     doc.setFont("helvetica", "normal");
     doc.text(`${k}:`, right - 38, my, { align: "right" });
@@ -187,7 +210,7 @@ async function renderPdf(cfg: DocConfig, d: DocDraft, showCredit: boolean): Prom
     doc.roundedRect(right - 30, my + 1, 30, 11, 2, 2);
     doc.setFontSize(16);
     doc.setFont("helvetica", "bold");
-    doc.text("PAID", right - 15, my + 9, { align: "center" });
+    doc.text(ui.paidStamp, right - 15, my + 9, { align: "center" });
     my += 14;
   }
 
@@ -214,7 +237,7 @@ async function renderPdf(cfg: DocConfig, d: DocDraft, showCredit: boolean): Prom
       ...(p.address ? p.address.split("\n") : []),
       p.email,
       p.phone,
-      p.taxId ? `${cfg.taxIdProminent ? "Tax reg. no." : "Tax ID"}: ${p.taxId}` : "",
+      p.taxId ? `${labels.taxId}: ${p.taxId}` : "",
     ].filter(Boolean);
     for (const line of lines) {
       const wrapped = doc.splitTextToSize(line, width);
@@ -237,11 +260,11 @@ async function renderPdf(cfg: DocConfig, d: DocDraft, showCredit: boolean): Prom
     doc.setTextColor(255, 255, 255);
     doc.setFont("helvetica", "bold");
     doc.setFontSize(9);
-    doc.text("Description", cols.desc, y + 5.4);
-    doc.text("Qty", cols.qty, y + 5.4, { align: "right" });
+    doc.text(ui.description, cols.desc, y + 5.4);
+    doc.text(ui.qty, cols.qty, y + 5.4, { align: "right" });
     if (cfg.showPrices) {
-      doc.text("Rate", cols.rate, y + 5.4, { align: "right" });
-      doc.text("Amount", cols.amt, y + 5.4, { align: "right" });
+      doc.text(ui.rate, cols.rate, y + 5.4, { align: "right" });
+      doc.text(ui.amount, cols.amt, y + 5.4, { align: "right" });
     }
     y += 8;
   };
@@ -264,7 +287,7 @@ async function renderPdf(cfg: DocConfig, d: DocDraft, showCredit: boolean): Prom
     }
     doc.setTextColor(30, 30, 40);
     doc.text(lines, cols.desc, y + 4.8);
-    doc.text(String(it.quantity ?? 0), cols.qty, y + 4.8, { align: "right" });
+    doc.text(plain(it.quantity ?? 0), cols.qty, y + 4.8, { align: "right" });
     if (cfg.showPrices) {
       doc.text(money(Number(it.rate) || 0), cols.rate, y + 4.8, { align: "right" });
       doc.text(money((Number(it.quantity) || 0) * (Number(it.rate) || 0)), cols.amt, y + 4.8, { align: "right" });
@@ -290,23 +313,25 @@ async function renderPdf(cfg: DocConfig, d: DocDraft, showCredit: boolean): Prom
       doc.text(value, right - 3, y, { align: "right" });
       y += bold ? 7 : 5.5;
     };
-    row("Subtotal", money(t.subtotal));
-    if (t.discount) row(`Discount (${d.discountRate}%)`, money(-t.discount));
-    if (d.taxRate) row(`${d.taxLabel || "Tax"} (${d.taxRate}%)`, money(t.tax));
-    if (t.shipping) row("Shipping", money(t.shipping));
+    row(ui.taxableBase && !t.discount ? ui.taxableBase : ui.subtotal, money(t.subtotal));
+    if (t.discount) row(`${ui.discount} (${plain(d.discountRate)}%)`, money(-t.discount));
+    if (t.discount && ui.taxableBase) row(ui.taxableBase, money(t.taxable));
+    if (d.taxRate) row(`${d.taxLabel || ui.tax} (${plain(d.taxRate)}%)`, money(t.tax));
+    if (t.withholding) row(`${labels.withholding} (${plain(d.withholdingRate ?? 0)}%)`, money(-t.withholding));
+    if (t.shipping) row(ui.shipping, money(t.shipping));
     doc.setDrawColor(ar, ag, ab);
     doc.line(right - 80, y - 3, right, y - 3);
     y += 1;
-    row("Total", money(t.total), true);
+    row(ui.currencyInTotal ? `${ui.total} (${d.currency})` : ui.total, money(t.total), true);
     if (t.paid) {
-      row("Amount paid", money(-t.paid));
-      row(cfg.paidStamp ? "Balance" : "Balance due", money(t.balance), true);
+      row(ui.amountPaid, money(-t.paid));
+      row(cfg.paidStamp ? ui.balance : ui.balanceDue, money(t.balance), true);
     }
     if (cfg.showPayment && d.paymentMethod) {
       doc.setFont("helvetica", "normal");
       doc.setFontSize(9);
       doc.setTextColor(70, 70, 85);
-      doc.text(`Payment method: ${d.paymentMethod}`, M, y - 6);
+      doc.text(`${ui.paymentMethod}: ${d.paymentMethod}`, M, y - 6);
     }
     y += 4;
   }
@@ -329,8 +354,9 @@ async function renderPdf(cfg: DocConfig, d: DocDraft, showCredit: boolean): Prom
     doc.text(lines, M, y);
     y += lines.length * 4.4 + 5;
   };
-  block("Notes", d.notes);
-  block(cfg.kind === "delivery-note" ? "Acknowledgement" : "Terms", d.terms);
+  if (ui.amountInWords) block(ui.amountInWords, words);
+  block(ui.notes, d.notes);
+  block(cfg.kind === "delivery-note" ? ui.acknowledgement : ui.terms, d.terms);
 
   if (showCredit) {
     const pages = doc.getNumberOfPages();
@@ -339,7 +365,7 @@ async function renderPdf(cfg: DocConfig, d: DocDraft, showCredit: boolean): Prom
       doc.setFont("helvetica", "normal");
       doc.setFontSize(7.5);
       doc.setTextColor(150, 150, 165);
-      doc.text("Made with ToolMint.tools – free invoice & receipt generator", W / 2, 291, { align: "center" });
+      doc.text(ui.credit, W / 2, 291, { align: "center" });
     }
   }
 
@@ -350,26 +376,57 @@ async function renderPdf(cfg: DocConfig, d: DocDraft, showCredit: boolean): Prom
 /* Component                                                            */
 /* ------------------------------------------------------------------ */
 
-export default function BusinessDocGenerator({ slug, initial }: Props) {
-  const cfg = getDocConfig(slug);
+export default function BusinessDocGenerator({ slug, config, ui = EN_UI, initial }: Props) {
+  const cfg: DocToolConfig = config ?? getDocConfig(slug);
   const [draft, setDraft] = useState<DocDraft>(() => ({ ...blankDraft(cfg), ...initial }));
   const [remember, setRemember] = useState(true);
   const [showCredit, setShowCredit] = useState(true);
+  const [showWords, setShowWords] = useState(true);
+  const [toWords, setToWords] = useState<typeof import("@/lib/amount-in-words").amountInWords | null>(null);
   const [busy, setBusy] = useState(false);
   const [downloaded, setDownloaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [countryId, setCountryId] = useState<string | null>(ui.countries?.[0]?.id ?? null);
   const loaded = useRef(false);
+
+  const country = ui.countries?.find((c) => c.id === countryId) ?? null;
+  const labels: PrintLabels = {
+    docTitle: country?.docTitle ?? cfg.docTitle,
+    taxId: country?.taxIdLabel ?? (cfg.taxIdProminent ? ui.taxIdProminent : ui.taxId),
+    withholding: country?.withholdingLabel ?? ui.withholdingField ?? "",
+  };
+
+  // Plain payment receipts (rent, cash) rarely carry tax; don't surprise the
+  // user with the rate remembered from their invoices.
+  const carriesTax = cfg.kind !== "receipt" && cfg.kind !== "cash-receipt";
+
+  const wantsWords = Boolean(ui.amountInWords);
+  useEffect(() => {
+    if (!wantsWords) return;
+    let live = true;
+    import("@/lib/amount-in-words")
+      .then((m) => live && setToWords(() => m.amountInWords))
+      .catch(() => {
+        /* the receipt is still complete without the amount in words */
+      });
+    return () => {
+      live = false;
+    };
+  }, [wantsWords]);
 
   // Load the saved business profile and any document handed over from another generator.
   useEffect(() => {
     if (loaded.current) return;
     loaded.current = true;
-    const profile = readProfile();
+    const profile = readProfile(ui.locale);
     let transfer: Partial<DocDraft> | null = null;
+    let transferCountry: string | undefined;
     try {
       const raw = window.sessionStorage.getItem(TRANSFER_KEY);
       if (raw) {
-        transfer = JSON.parse(raw) as Partial<DocDraft>;
+        const { country: from, ...values } = JSON.parse(raw) as Transfer;
+        transfer = values;
+        transferCountry = from;
         window.sessionStorage.removeItem(TRANSFER_KEY);
       }
     } catch {
@@ -384,12 +441,12 @@ export default function BusinessDocGenerator({ slug, initial }: Props) {
       if (profile) {
         next.from = profile.from;
         next.currency = initial?.currency ?? profile.currency;
-        // Plain payment receipts (rent, cash) rarely carry tax; don't surprise
-        // the user with the rate remembered from their invoices.
-        const carriesTax = cfg.kind !== "receipt" && cfg.kind !== "cash-receipt";
         if (carriesTax) {
           next.taxLabel = initial?.taxLabel ?? (cfg.taxIdProminent && profile.taxLabel === "Tax" ? cfg.defaultTaxLabel : profile.taxLabel);
           next.taxRate = initial?.taxRate ?? profile.taxRate;
+          if (ui.withholdingField) next.withholdingRate = profile.withholdingRate ?? 0;
+        } else {
+          next.taxLabel = ui.countries?.find((c) => c.id === profile.country)?.taxLabel ?? next.taxLabel;
         }
         next.logo = profile.logo;
         next.accent = profile.accent;
@@ -407,10 +464,13 @@ export default function BusinessDocGenerator({ slug, initial }: Props) {
       return next;
     });
     if (profile) setShowCredit(profile.showCredit ?? true);
+    const savedCountry = transferCountry ?? profile?.country;
+    if (savedCountry) setCountryId(savedCountry);
     analytics.toolView({ tool_slug: cfg.slug, category: "business-documents" });
-  }, [cfg, initial]);
+  }, [carriesTax, cfg, initial, ui]);
 
   const totals = useMemo(() => computeTotals(draft), [draft]);
+  const words = toWords && showWords ? toWords(ui.locale, totals.paid || totals.total, draft.currency) : "";
   const set = useCallback(<K extends keyof DocDraft>(k: K, v: DocDraft[K]) => setDraft((d) => ({ ...d, [k]: v })), []);
 
   const setItem = (i: number, patch: Partial<LineItem>) =>
@@ -423,11 +483,11 @@ export default function BusinessDocGenerator({ slug, initial }: Props) {
     const file = e.target.files?.[0];
     if (!file) return;
     if (!/^image\/(png|jpe?g)$/.test(file.type)) {
-      setError("Please choose a PNG or JPG logo.");
+      setError(ui.logoTypeError);
       return;
     }
     if (file.size > 1_500_000) {
-      setError("Logo is over 1.5 MB — please use a smaller image.");
+      setError(ui.logoSizeError);
       return;
     }
     const reader = new FileReader();
@@ -437,24 +497,34 @@ export default function BusinessDocGenerator({ slug, initial }: Props) {
 
   const saveProfile = useCallback(
     (bumpNumber: boolean) => {
-      const existing = readProfile();
+      const existing = readProfile(ui.locale);
       const nextNumbers = { ...(existing?.nextNumbers ?? {}) };
       if (bumpNumber) {
         const m = /(\d+)\s*$/.exec(draft.number);
         nextNumbers[cfg.kind] = m ? parseInt(m[1], 10) + 1 : (nextNumbers[cfg.kind] ?? 1) + 1;
       }
-      writeProfile({
+      // A receipt without tax must not reset the rate remembered for invoices.
+      const sameCountry = existing && existing.country === (countryId ?? undefined);
+      const preset = ui.countries?.find((c) => c.id === countryId);
+      const tax = carriesTax
+        ? draft
+        : sameCountry
+          ? existing
+          : { taxLabel: preset?.taxLabel ?? draft.taxLabel, taxRate: preset?.taxRate ?? draft.taxRate, withholdingRate: 0 };
+      writeProfile(ui.locale, {
         from: draft.from,
         currency: draft.currency,
-        taxLabel: draft.taxLabel,
-        taxRate: draft.taxRate,
+        taxLabel: tax.taxLabel,
+        taxRate: tax.taxRate,
         logo: draft.logo,
         accent: draft.accent,
         showCredit,
         nextNumbers,
+        ...(countryId ? { country: countryId } : {}),
+        ...(ui.withholdingField ? { withholdingRate: tax.withholdingRate ?? 0 } : {}),
       });
     },
-    [cfg.kind, draft, showCredit],
+    [carriesTax, cfg.kind, countryId, draft, showCredit, ui],
   );
 
   const download = async () => {
@@ -463,10 +533,10 @@ export default function BusinessDocGenerator({ slug, initial }: Props) {
     const started = performance.now();
     analytics.toolStart({ tool_slug: cfg.slug, category: "business-documents" });
     try {
-      const blob = await renderPdf(cfg, draft, showCredit);
+      const blob = await renderPdf(cfg, draft, showCredit, ui, labels, words);
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      const who = draft.to.name ? `-${draft.to.name.replace(/[^\w-]+/g, "-").slice(0, 30)}` : "";
+      const who = draft.to.name ? `-${draft.to.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\w-]+/g, "-").slice(0, 30)}` : "";
       a.href = url;
       a.download = `${draft.number || cfg.kind}${who}.pdf`;
       document.body.appendChild(a);
@@ -485,7 +555,7 @@ export default function BusinessDocGenerator({ slug, initial }: Props) {
       // a typo must not create a second number). The next one is saved for
       // "New blank" and the next visit.
     } catch (err) {
-      setError("Sorry — the PDF could not be created. Please try again.");
+      setError(ui.pdfError);
       analytics.toolError({ tool_slug: cfg.slug, failure_type: "unknown" });
       console.error(err);
     } finally {
@@ -493,8 +563,8 @@ export default function BusinessDocGenerator({ slug, initial }: Props) {
     }
   };
 
-  const transferTo = (targetSlug: string) => {
-    const payload: Partial<DocDraft> = {
+  const transferTo = (target: Conversion) => {
+    const payload: Transfer = {
       from: draft.from,
       to: draft.to,
       items: draft.items,
@@ -506,14 +576,16 @@ export default function BusinessDocGenerator({ slug, initial }: Props) {
       logo: draft.logo,
       accent: draft.accent,
       reference: draft.number,
+      ...(ui.withholdingField ? { withholdingRate: draft.withholdingRate ?? 0 } : {}),
+      ...(countryId ? { country: countryId } : {}),
     };
     try {
       window.sessionStorage.setItem(TRANSFER_KEY, JSON.stringify(payload));
     } catch {
       /* ignore */
     }
-    analytics.toolNextAction({ tool_slug: cfg.slug, output_type: targetSlug });
-    window.location.href = `/tools/${targetSlug}`;
+    analytics.toolNextAction({ tool_slug: cfg.slug, output_type: target.slug });
+    window.location.href = target.href;
   };
 
   const nextNumber = (() => {
@@ -530,31 +602,63 @@ export default function BusinessDocGenerator({ slug, initial }: Props) {
       currency: d.currency,
       taxLabel: d.taxLabel,
       taxRate: d.taxRate,
+      ...(ui.withholdingField ? { withholdingRate: d.withholdingRate } : {}),
       number: downloaded ? nextNumber : d.number,
     }));
     setDownloaded(false);
     analytics.toolReset({ tool_slug: cfg.slug });
   };
 
-  const convertTargets =
-    cfg.kind === "quote" || cfg.kind === "estimate" || cfg.kind === "proforma"
-      ? [{ slug: "invoice-generator", label: "Copy to invoice" }]
-      : cfg.kind === "invoice" || cfg.kind === "tax-invoice"
-        ? [
-            { slug: "receipt-generator", label: "Make receipt for this" },
-            { slug: "credit-note-generator", label: "Issue credit note" },
-          ]
-        : cfg.kind === "purchase-order"
-          ? [{ slug: "delivery-note-generator", label: "Make delivery note" }]
-          : [];
+  const convertTargets = ui.conversions?.[cfg.kind] ?? [];
 
-  const money = (n: number) => formatMoney(n, draft.currency);
-  const taxIdLabel = cfg.taxIdProminent ? "Tax registration no. (VAT / GST / TRN / NTN)" : "Tax ID (optional)";
+  const money = (n: number) => formatMoney(n, draft.currency, false, ui.locale);
+  const plain = (n: number) => formatPlainNumber(n, draft.currency, ui.locale);
+  const taxIdLabel = country?.taxIdLabel ?? (cfg.taxIdProminent ? ui.taxIdFieldProminent : ui.taxIdField);
+
+  const chooseCountry = (id: string) => {
+    const next = ui.countries?.find((c) => c.id === id);
+    if (!next) return;
+    setCountryId(id);
+    setDraft((d) => ({ ...d, currency: next.currency, taxLabel: next.taxLabel, taxRate: carriesTax ? next.taxRate : 0, withholdingRate: 0 }));
+  };
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       {/* ---------------- Form ---------------- */}
       <div className="space-y-5">
+        {ui.countries && (
+          <div role="group" aria-label={ui.countryQuestion}>
+            <div className={labelCls} style={labelStyle}>
+              {ui.countryQuestion}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {ui.countries.map((c) => {
+                const active = c.id === countryId;
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => chooseCountry(c.id)}
+                    className="rounded-lg border px-3 py-1.5 text-sm font-medium"
+                    style={{
+                      borderColor: active ? "var(--accent)" : "var(--border-strong)",
+                      background: active ? "rgba(108,99,255,0.15)" : "transparent",
+                      color: active ? "var(--foreground)" : "var(--muted)",
+                    }}
+                  >
+                    {c.label}
+                  </button>
+                );
+              })}
+            </div>
+            {country && (
+              <p className="mt-2 text-xs leading-5" style={{ color: "var(--muted)" }}>
+                {country.note}
+              </p>
+            )}
+          </div>
+        )}
         <div className="grid gap-3 sm:grid-cols-3">
           <Field label={cfg.numberLabel}>
             <input className={inputCls} style={inputStyle} value={draft.number} onChange={(e) => set("number", e.target.value)} />
@@ -567,35 +671,35 @@ export default function BusinessDocGenerator({ slug, initial }: Props) {
               <input className={inputCls} style={inputStyle} type="date" value={draft.dueDate} onChange={(e) => set("dueDate", e.target.value)} />
             </Field>
           ) : (
-            <Field label={cfg.kind === "credit-note" ? "Original invoice #" : "Reference (optional)"}>
+            <Field label={cfg.kind === "credit-note" ? ui.originalInvoiceField : ui.referenceField}>
               <input className={inputCls} style={inputStyle} value={draft.reference} onChange={(e) => set("reference", e.target.value)} />
             </Field>
           )}
         </div>
 
         <div className="grid gap-4 md:grid-cols-2">
-          <PartyFields title={cfg.fromLabel} party={draft.from} onChange={(p) => set("from", p)} taxIdLabel={taxIdLabel} />
-          <PartyFields title={cfg.toLabel} party={draft.to} onChange={(p) => set("to", p)} taxIdLabel={taxIdLabel} />
+          <PartyFields title={cfg.fromLabel} party={draft.from} onChange={(p) => set("from", p)} taxIdLabel={taxIdLabel} ui={ui} />
+          <PartyFields title={cfg.toLabel} party={draft.to} onChange={(p) => set("to", p)} taxIdLabel={taxIdLabel} ui={ui} />
         </div>
 
         <fieldset className="rounded-xl border p-4" style={{ borderColor: "var(--border)" }}>
           <legend className="px-1 text-sm font-semibold" style={{ color: "var(--foreground)" }}>
-            Items
+            {ui.items}
           </legend>
           <div className="space-y-3">
             {draft.items.map((it, i) => (
               <div key={i} className="grid grid-cols-12 gap-2">
                 <input
-                  aria-label={`Item ${i + 1} description`}
-                  placeholder="Description"
-                  className={`${inputCls} ${cfg.showPrices ? "col-span-12 sm:col-span-6" : "col-span-9"}`}
+                  aria-label={fill(ui.itemDescriptionAria, { n: i + 1 })}
+                  placeholder={ui.description}
+                  className={`${inputCls} ${cfg.showPrices ? "col-span-12 sm:col-span-5" : "col-span-9"}`}
                   style={inputStyle}
                   value={it.description}
                   onChange={(e) => setItem(i, { description: e.target.value })}
                 />
                 <input
-                  aria-label={`Item ${i + 1} quantity`}
-                  placeholder="Qty"
+                  aria-label={fill(ui.itemQuantityAria, { n: i + 1 })}
+                  placeholder={ui.qty}
                   type="number"
                   min="0"
                   step="any"
@@ -607,18 +711,18 @@ export default function BusinessDocGenerator({ slug, initial }: Props) {
                 {cfg.showPrices && (
                   <>
                     <input
-                      aria-label={`Item ${i + 1} rate`}
-                      placeholder="Rate"
+                      aria-label={fill(ui.itemRateAria, { n: i + 1 })}
+                      placeholder={ui.rate}
                       type="number"
                       min="0"
                       step="any"
-                      className={`${inputCls} col-span-4 sm:col-span-2`}
+                      className={`${inputCls} col-span-4 !px-2 [appearance:textfield] sm:col-span-2 [&::-webkit-inner-spin-button]:appearance-none`}
                       style={inputStyle}
                       value={Number.isFinite(it.rate) ? it.rate : ""}
                       onChange={(e) => setItem(i, { rate: parseFloat(e.target.value) })}
                     />
-                    <div className="col-span-4 flex items-center justify-end text-sm sm:col-span-1" style={{ color: "var(--muted)" }}>
-                      {formatMoney((Number(it.quantity) || 0) * (Number(it.rate) || 0), draft.currency).replace(/\.00$/, "")}
+                    <div className="col-span-4 flex items-center justify-end whitespace-nowrap text-sm sm:col-span-2" style={{ color: "var(--muted)" }}>
+                      {money((Number(it.quantity) || 0) * (Number(it.rate) || 0)).replace(/[.,]00(?=\u00a0€$|$)/, "")}
                     </div>
                   </>
                 )}
@@ -627,8 +731,8 @@ export default function BusinessDocGenerator({ slug, initial }: Props) {
                   onClick={() => removeItem(i)}
                   className="col-span-1 rounded-lg text-lg leading-none"
                   style={{ color: "var(--muted)" }}
-                  aria-label={`Remove item ${i + 1}`}
-                  title="Remove line"
+                  aria-label={fill(ui.itemRemoveAria, { n: i + 1 })}
+                  title={ui.removeLine}
                 >
                   ×
                 </button>
@@ -641,38 +745,52 @@ export default function BusinessDocGenerator({ slug, initial }: Props) {
             className="mt-3 rounded-lg border px-3 py-1.5 text-sm font-medium"
             style={{ borderColor: "var(--border-strong)", color: "var(--accent-light)" }}
           >
-            + Add line
+            {ui.addLine}
           </button>
         </fieldset>
 
         {cfg.showPrices && (
           <fieldset className="rounded-xl border p-4" style={{ borderColor: "var(--border)" }}>
             <legend className="px-1 text-sm font-semibold" style={{ color: "var(--foreground)" }}>
-              Currency, tax & payment
+              {ui.moneyLegend}
             </legend>
             <div className="grid gap-3 sm:grid-cols-3">
-              <Field label="Currency" className="sm:col-span-3">
+              <Field label={ui.currency} className="sm:col-span-3">
                 <select className={inputCls} style={inputStyle} value={draft.currency} onChange={(e) => set("currency", e.target.value)}>
-                  {CURRENCIES.map((c) => (
+                  {(ui.currencies ?? CURRENCIES).map((c) => (
                     <option key={c.code} value={c.code}>
                       {c.label}
                     </option>
                   ))}
                 </select>
               </Field>
-              <Field label="Tax name">
-                <input className={inputCls} style={inputStyle} value={draft.taxLabel} onChange={(e) => set("taxLabel", e.target.value)} placeholder="VAT, GST, Sales tax" />
+              <Field label={ui.taxName}>
+                <input className={inputCls} style={inputStyle} value={draft.taxLabel} onChange={(e) => set("taxLabel", e.target.value)} placeholder={ui.taxNamePlaceholder} />
               </Field>
-              <Field label="Tax rate %">
+              <Field label={ui.taxRate}>
                 <input className={inputCls} style={inputStyle} type="number" min="0" step="any" value={draft.taxRate} onChange={(e) => set("taxRate", parseFloat(e.target.value) || 0)} />
               </Field>
-              <Field label="Discount %">
+              {ui.withholdingField && (
+                <Field label={`${labels.withholding} %`}>
+                  <input
+                    className={inputCls}
+                    style={inputStyle}
+                    type="number"
+                    min="0"
+                    max="100"
+                    step="any"
+                    value={draft.withholdingRate ?? 0}
+                    onChange={(e) => set("withholdingRate", parseFloat(e.target.value) || 0)}
+                  />
+                </Field>
+              )}
+              <Field label={ui.discountRate}>
                 <input className={inputCls} style={inputStyle} type="number" min="0" max="100" step="any" value={draft.discountRate} onChange={(e) => set("discountRate", parseFloat(e.target.value) || 0)} />
               </Field>
-              <Field label="Shipping / other">
+              <Field label={ui.shippingField}>
                 <input className={inputCls} style={inputStyle} type="number" min="0" step="any" value={draft.shipping} onChange={(e) => set("shipping", parseFloat(e.target.value) || 0)} />
               </Field>
-              <Field label={cfg.paidStamp ? "Amount paid" : "Amount already paid"}>
+              <Field label={cfg.paidStamp ? ui.amountPaid : ui.amountAlreadyPaid}>
                 <input className={inputCls} style={inputStyle} type="number" min="0" step="any" value={draft.amountPaid} onChange={(e) => set("amountPaid", parseFloat(e.target.value) || 0)} />
               </Field>
               {cfg.paidStamp && (
@@ -682,11 +800,11 @@ export default function BusinessDocGenerator({ slug, initial }: Props) {
                   style={{ borderColor: "var(--border-strong)", color: "var(--accent-light)" }}
                   onClick={() => set("amountPaid", totals.total)}
                 >
-                  Paid in full
+                  {ui.paidInFull}
                 </button>
               )}
               {cfg.showPayment && (
-                <Field label="Payment method" className="sm:col-span-3">
+                <Field label={ui.paymentMethod} className="sm:col-span-3">
                   <input
                     className={inputCls}
                     style={inputStyle}
@@ -695,7 +813,7 @@ export default function BusinessDocGenerator({ slug, initial }: Props) {
                     onChange={(e) => set("paymentMethod", e.target.value)}
                   />
                   <datalist id="payment-methods">
-                    {["Cash", "Bank transfer", "Card", "Cheque", "PayPal", "Payoneer", "Wise", "JazzCash", "Easypaisa", "UPI"].map((m) => (
+                    {ui.paymentMethods.map((m) => (
                       <option key={m} value={m} />
                     ))}
                   </datalist>
@@ -706,49 +824,55 @@ export default function BusinessDocGenerator({ slug, initial }: Props) {
         )}
 
         <div className="grid gap-3">
-          <Field label="Notes">
+          <Field label={ui.notes}>
             <textarea className={inputCls} style={inputStyle} rows={2} value={draft.notes} onChange={(e) => set("notes", e.target.value)} />
           </Field>
-          <Field label={cfg.kind === "delivery-note" ? "Acknowledgement" : "Terms / payment instructions"}>
+          <Field label={cfg.kind === "delivery-note" ? ui.acknowledgement : ui.termsField}>
             <textarea
               className={inputCls}
               style={inputStyle}
               rows={3}
               value={draft.terms}
               onChange={(e) => set("terms", e.target.value)}
-              placeholder="e.g. Bank: … IBAN: … or PayPal: you@example.com"
+              placeholder={ui.termsPlaceholder}
             />
           </Field>
         </div>
 
         <fieldset className="rounded-xl border p-4" style={{ borderColor: "var(--border)" }}>
           <legend className="px-1 text-sm font-semibold" style={{ color: "var(--foreground)" }}>
-            Branding
+            {ui.branding}
           </legend>
           <div className="flex flex-wrap items-center gap-4">
             <label className="cursor-pointer rounded-lg border px-3 py-2 text-sm" style={{ borderColor: "var(--border-strong)", color: "var(--foreground)" }}>
-              {draft.logo ? "Change logo" : "Upload logo"}
+              {draft.logo ? ui.changeLogo : ui.uploadLogo}
               <input type="file" accept="image/png,image/jpeg" className="hidden" onChange={onLogo} />
             </label>
             {draft.logo && (
               <button type="button" className="text-xs underline" style={{ color: "var(--muted)" }} onClick={() => set("logo", null)}>
-                Remove logo
+                {ui.removeLogo}
               </button>
             )}
             <label className="flex items-center gap-2 text-sm" style={{ color: "var(--muted)" }}>
-              Colour
+              {ui.colour}
               <input type="color" value={draft.accent} onChange={(e) => set("accent", e.target.value)} className="h-8 w-10 cursor-pointer rounded border-0 bg-transparent" />
             </label>
           </div>
           <div className="mt-3 space-y-2 text-sm" style={{ color: "var(--muted)" }}>
             <label className="flex items-center gap-2">
               <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
-              Remember my business details on this device
+              {ui.remember}
             </label>
             <label className="flex items-center gap-2">
               <input type="checkbox" checked={showCredit} onChange={(e) => setShowCredit(e.target.checked)} />
-              Show a small “Made with ToolMint” line in the footer
+              {ui.showCredit}
             </label>
+            {ui.amountInWordsToggle && (
+              <label className="flex items-center gap-2">
+                <input type="checkbox" checked={showWords} onChange={(e) => setShowWords(e.target.checked)} />
+                {ui.amountInWordsToggle}
+              </label>
+            )}
           </div>
         </fieldset>
       </div>
@@ -763,13 +887,13 @@ export default function BusinessDocGenerator({ slug, initial }: Props) {
             className="rounded-xl px-5 py-3 text-sm font-semibold text-white shadow-lg transition hover:opacity-90 disabled:opacity-60"
             style={{ background: "var(--accent)" }}
           >
-            {busy ? "Creating PDF…" : `Download ${cfg.docTitle.toLowerCase()} PDF`}
+            {busy ? ui.creatingPdf : fill(ui.download, { doc: labels.docTitle.toLowerCase() })}
           </button>
           {convertTargets.map((t) => (
             <button
               key={t.slug}
               type="button"
-              onClick={() => transferTo(t.slug)}
+              onClick={() => transferTo(t)}
               className="rounded-xl border px-4 py-3 text-sm font-medium"
               style={{ borderColor: "var(--border-strong)", color: "var(--foreground)" }}
             >
@@ -777,7 +901,7 @@ export default function BusinessDocGenerator({ slug, initial }: Props) {
             </button>
           ))}
           <button type="button" onClick={resetDoc} className="rounded-xl px-3 py-3 text-sm" style={{ color: "var(--muted)" }}>
-            New blank
+            {ui.newBlank}
           </button>
         </div>
         {error && (
@@ -787,15 +911,21 @@ export default function BusinessDocGenerator({ slug, initial }: Props) {
         )}
         {downloaded && (
           <div className="mb-3 rounded-xl border px-4 py-3 text-sm" style={{ borderColor: "var(--border-strong)", color: "var(--muted)" }}>
-            <strong style={{ color: "var(--foreground)" }}>Downloaded.</strong> Your details are saved for next time, and your
-            next document will be numbered {nextNumber}. Need to merge or sign it?{" "}
-            <Link href="/tools/sign-pdf" className="underline" style={{ color: "var(--accent-light)" }}>
-              Sign PDF
-            </Link>{" "}
-            ·{" "}
-            <Link href="/tools/merge-pdf" className="underline" style={{ color: "var(--accent-light)" }}>
-              Merge PDF
-            </Link>
+            <strong style={{ color: "var(--foreground)" }}>{ui.downloaded}</strong>{" "}
+            {fill(ui.downloadedDetail, { number: nextNumber })}
+            {ui.locale === "en" && (
+              <>
+                {" "}
+                Need to merge or sign it?{" "}
+                <Link href="/tools/sign-pdf" className="underline" style={{ color: "var(--accent-light)" }}>
+                  Sign PDF
+                </Link>{" "}
+                ·{" "}
+                <Link href="/tools/merge-pdf" className="underline" style={{ color: "var(--accent-light)" }}>
+                  Merge PDF
+                </Link>
+              </>
+            )}
           </div>
         )}
 
@@ -803,40 +933,40 @@ export default function BusinessDocGenerator({ slug, initial }: Props) {
         <div
           className="overflow-hidden rounded-xl bg-white text-[11px] leading-snug text-slate-800 shadow-2xl"
           style={{ fontFamily: "Helvetica, Arial, sans-serif" }}
-          aria-label="Document preview"
+          aria-label={ui.previewAria}
         >
           <div className="p-6">
             <div className="flex items-start justify-between gap-4">
               <div className="min-h-[40px]">
                 {draft.logo ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={draft.logo} alt="Logo" className="max-h-12 max-w-[140px] object-contain" />
+                  <img src={draft.logo} alt={ui.logoAlt} className="max-h-12 max-w-[140px] object-contain" />
                 ) : null}
               </div>
               <div className="text-right">
                 <div className="text-xl font-bold tracking-wide" style={{ color: draft.accent }}>
-                  {cfg.docTitle}
+                  {labels.docTitle}
                 </div>
                 <div className="mt-1 space-y-0.5 text-[10px] text-slate-600">
                   <div>
                     {cfg.numberLabel}: <b className="text-slate-900">{draft.number}</b>
                   </div>
                   <div>
-                    {cfg.dateLabel}: <b className="text-slate-900">{formatDate(draft.date)}</b>
+                    {cfg.dateLabel}: <b className="text-slate-900">{formatDate(draft.date, ui.locale)}</b>
                   </div>
                   {cfg.dueLabel && draft.dueDate && (
                     <div>
-                      {cfg.dueLabel}: <b className="text-slate-900">{formatDate(draft.dueDate)}</b>
+                      {cfg.dueLabel}: <b className="text-slate-900">{formatDate(draft.dueDate, ui.locale)}</b>
                     </div>
                   )}
                   {draft.reference && (
                     <div>
-                      {cfg.kind === "credit-note" ? "Original invoice" : "Reference"}: <b className="text-slate-900">{draft.reference}</b>
+                      {cfg.kind === "credit-note" ? ui.originalInvoice : ui.reference}: <b className="text-slate-900">{draft.reference}</b>
                     </div>
                   )}
                 </div>
                 {cfg.paidStamp && totals.balance <= 0.004 && totals.total > 0 && (
-                  <div className="mt-2 inline-block rounded border-2 border-green-600 px-3 py-0.5 text-sm font-bold text-green-600">PAID</div>
+                  <div className="mt-2 inline-block rounded border-2 border-green-600 px-3 py-0.5 text-sm font-bold text-green-600">{ui.paidStamp}</div>
                 )}
               </div>
             </div>
@@ -850,11 +980,11 @@ export default function BusinessDocGenerator({ slug, initial }: Props) {
                   <div className="text-[9px] font-bold uppercase tracking-wider" style={{ color: draft.accent }}>
                     {label}
                   </div>
-                  <div className="mt-1 font-semibold text-slate-900">{p.name || <span className="text-slate-400">Name</span>}</div>
+                  <div className="mt-1 font-semibold text-slate-900">{p.name || <span className="text-slate-400">{ui.namePlaceholder}</span>}</div>
                   <div className="whitespace-pre-line text-slate-600">{p.address}</div>
                   {p.email && <div className="text-slate-600">{p.email}</div>}
                   {p.phone && <div className="text-slate-600">{p.phone}</div>}
-                  {p.taxId && <div className="text-slate-600">Tax ID: {p.taxId}</div>}
+                  {p.taxId && <div className="text-slate-600">{country?.taxIdLabel ?? ui.taxId}: {p.taxId}</div>}
                 </div>
               ))}
             </div>
@@ -862,12 +992,12 @@ export default function BusinessDocGenerator({ slug, initial }: Props) {
             <table className="mt-5 w-full border-collapse">
               <thead>
                 <tr className="text-left text-[10px] text-white" style={{ background: draft.accent }}>
-                  <th className="px-2 py-1.5 font-semibold">Description</th>
-                  <th className="px-2 py-1.5 text-right font-semibold">Qty</th>
+                  <th className="px-2 py-1.5 font-semibold">{ui.description}</th>
+                  <th className="px-2 py-1.5 text-right font-semibold">{ui.qty}</th>
                   {cfg.showPrices && (
                     <>
-                      <th className="px-2 py-1.5 text-right font-semibold">Rate</th>
-                      <th className="px-2 py-1.5 text-right font-semibold">Amount</th>
+                      <th className="px-2 py-1.5 text-right font-semibold">{ui.rate}</th>
+                      <th className="px-2 py-1.5 text-right font-semibold">{ui.amount}</th>
                     </>
                   )}
                 </tr>
@@ -875,8 +1005,8 @@ export default function BusinessDocGenerator({ slug, initial }: Props) {
               <tbody>
                 {draft.items.map((it, i) => (
                   <tr key={i} className={i % 2 ? "bg-slate-50" : ""}>
-                    <td className="px-2 py-1.5">{it.description || <span className="text-slate-400">Item description</span>}</td>
-                    <td className="px-2 py-1.5 text-right">{Number.isFinite(it.quantity) ? it.quantity : 0}</td>
+                    <td className="px-2 py-1.5">{it.description || <span className="text-slate-400">{ui.itemPlaceholder}</span>}</td>
+                    <td className="px-2 py-1.5 text-right">{plain(it.quantity)}</td>
                     {cfg.showPrices && (
                       <>
                         <td className="px-2 py-1.5 text-right">{money(Number(it.rate) || 0)}</td>
@@ -891,53 +1021,77 @@ export default function BusinessDocGenerator({ slug, initial }: Props) {
             {cfg.showPrices && (
               <div className="ml-auto mt-3 w-60 space-y-1 text-right">
                 <div className="flex justify-between">
-                  <span className="text-slate-600">Subtotal</span>
+                  <span className="text-slate-600">{ui.taxableBase && !totals.discount ? ui.taxableBase : ui.subtotal}</span>
                   <span>{money(totals.subtotal)}</span>
                 </div>
                 {totals.discount > 0 && (
                   <div className="flex justify-between">
-                    <span className="text-slate-600">Discount ({draft.discountRate}%)</span>
+                    <span className="text-slate-600">
+                      {ui.discount} ({plain(draft.discountRate)}%)
+                    </span>
                     <span>-{money(totals.discount)}</span>
+                  </div>
+                )}
+                {totals.discount > 0 && ui.taxableBase && (
+                  <div className="flex justify-between">
+                    <span className="text-slate-600">{ui.taxableBase}</span>
+                    <span>{money(totals.taxable)}</span>
                   </div>
                 )}
                 {draft.taxRate > 0 && (
                   <div className="flex justify-between">
                     <span className="text-slate-600">
-                      {draft.taxLabel || "Tax"} ({draft.taxRate}%)
+                      {draft.taxLabel || ui.tax} ({plain(draft.taxRate)}%)
                     </span>
                     <span>{money(totals.tax)}</span>
                   </div>
                 )}
+                {totals.withholding > 0 && (
+                  <div className="flex justify-between">
+                    <span className="text-slate-600">
+                      {labels.withholding} ({plain(draft.withholdingRate ?? 0)}%)
+                    </span>
+                    <span>-{money(totals.withholding)}</span>
+                  </div>
+                )}
                 {totals.shipping > 0 && (
                   <div className="flex justify-between">
-                    <span className="text-slate-600">Shipping</span>
+                    <span className="text-slate-600">{ui.shipping}</span>
                     <span>{money(totals.shipping)}</span>
                   </div>
                 )}
                 <div className="flex justify-between border-t pt-1 text-sm font-bold text-slate-900" style={{ borderColor: draft.accent }}>
-                  <span>Total</span>
+                  <span>{ui.currencyInTotal ? `${ui.total} (${draft.currency})` : ui.total}</span>
                   <span>{money(totals.total)}</span>
                 </div>
                 {totals.paid > 0 && (
                   <>
                     <div className="flex justify-between">
-                      <span className="text-slate-600">Amount paid</span>
+                      <span className="text-slate-600">{ui.amountPaid}</span>
                       <span>-{money(totals.paid)}</span>
                     </div>
                     <div className="flex justify-between font-bold text-slate-900">
-                      <span>{cfg.paidStamp ? "Balance" : "Balance due"}</span>
+                      <span>{cfg.paidStamp ? ui.balance : ui.balanceDue}</span>
                       <span>{money(totals.balance)}</span>
                     </div>
                   </>
                 )}
               </div>
             )}
-            {cfg.showPayment && draft.paymentMethod && <div className="mt-2 text-slate-600">Payment method: {draft.paymentMethod}</div>}
+            {cfg.showPayment && draft.paymentMethod && <div className="mt-2 text-slate-600">{ui.paymentMethod}: {draft.paymentMethod}</div>}
 
+            {ui.amountInWords && words && (
+              <div className="mt-4">
+                <div className="text-[9px] font-bold uppercase tracking-wider" style={{ color: draft.accent }}>
+                  {ui.amountInWords}
+                </div>
+                <div className="text-slate-600">{words}</div>
+              </div>
+            )}
             {draft.notes.trim() && (
               <div className="mt-4">
                 <div className="text-[9px] font-bold uppercase tracking-wider" style={{ color: draft.accent }}>
-                  Notes
+                  {ui.notes}
                 </div>
                 <div className="whitespace-pre-line text-slate-600">{draft.notes}</div>
               </div>
@@ -945,16 +1099,16 @@ export default function BusinessDocGenerator({ slug, initial }: Props) {
             {draft.terms.trim() && (
               <div className="mt-3">
                 <div className="text-[9px] font-bold uppercase tracking-wider" style={{ color: draft.accent }}>
-                  {cfg.kind === "delivery-note" ? "Acknowledgement" : "Terms"}
+                  {cfg.kind === "delivery-note" ? ui.acknowledgement : ui.terms}
                 </div>
                 <div className="whitespace-pre-line text-slate-600">{draft.terms}</div>
               </div>
             )}
-            {showCredit && <div className="mt-6 text-center text-[9px] text-slate-400">Made with ToolMint.tools – free invoice &amp; receipt generator</div>}
+            {showCredit && <div className="mt-6 text-center text-[9px] text-slate-400">{ui.credit}</div>}
           </div>
         </div>
         <p className="mt-3 text-xs" style={{ color: "var(--muted)" }}>
-          Everything is created in your browser. Nothing you type is uploaded.
+          {ui.privacy}
         </p>
       </div>
 
@@ -966,10 +1120,10 @@ export default function BusinessDocGenerator({ slug, initial }: Props) {
         <div className="text-sm" style={{ color: "var(--muted)" }}>
           {cfg.showPrices ? (
             <>
-              Total <strong style={{ color: "var(--foreground)" }}>{money(totals.total)}</strong>
+              {ui.total} <strong style={{ color: "var(--foreground)" }}>{money(totals.total)}</strong>
             </>
           ) : (
-            <>{draft.items.length} item{draft.items.length === 1 ? "" : "s"}</>
+            <>{fill(draft.items.length === 1 ? ui.itemCountOne : ui.itemCountMany, { n: draft.items.length })}</>
           )}
         </div>
         <button
@@ -979,7 +1133,7 @@ export default function BusinessDocGenerator({ slug, initial }: Props) {
           className="rounded-xl px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
           style={{ background: "var(--accent)" }}
         >
-          {busy ? "Creating…" : "Download PDF"}
+          {busy ? ui.creatingShort : ui.downloadShort}
         </button>
       </div>
     </div>

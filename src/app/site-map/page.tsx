@@ -10,6 +10,9 @@ export const metadata: Metadata = {
 const coreLinks = [
   { label: "Home", href: "/" },
   { label: "All Tools", href: "/tools" },
+  { label: "Generador de facturas (Español)", href: "/es/generador-de-facturas" },
+  { label: "Generador de presupuestos y cotizaciones (Español)", href: "/es/generador-de-presupuestos" },
+  { label: "Generador de recibos (Español)", href: "/es/generador-de-recibos" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
   { label: "Privacy Policy", href: "/privacy" },

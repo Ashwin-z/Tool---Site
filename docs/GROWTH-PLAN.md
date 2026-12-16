@@ -62,13 +62,13 @@ traffic would earn ~nothing from ads, and Yandex (not Google) dominates search t
 ## Roadmap
 
 ### Weeks 1–2 (13–27 Dec): i18n foundation + Spanish
-- [ ] Design locale routing: `src/app/[locale]/...` or explicit `/es/...` folders; locale list in `src/lib/i18n.ts`; correct `<html lang>` per locale (root layout currently hard-codes `lang="en"`).
-- [ ] UI string dictionary for `business-doc-generator.tsx` (labels, buttons, placeholders, document headings printed on the PDF) with `en` as default and no behaviour change for English.
-- [ ] `hreflang` alternates (`metadata.alternates.languages`) + `x-default`, and alternates in `sitemap.ts`.
-- [ ] Spanish invoice generator `/es/generador-de-facturas` — full UI + page copy + FAQ + HowTo schema, default currency EUR with easy switch to MXN/COP/ARS/USD, tax label "IVA".
-- [ ] Spanish receipt `/es/generador-de-recibos` and quote `/es/generador-de-presupuestos` (note "cotización" used in LatAm — cover it in copy).
-- [ ] Language switcher in the header/footer (small, links to existing translations only).
-- [ ] Submit: add new URLs to sitemap; IndexNow ping runs on deploy.
+- [x] (15 Dec: explicit `/es/...` folders with translated slugs; `TRANSLATIONS` in `src/lib/i18n.ts` drives everything; `<html lang>` via `src/components/html-shell.tsx`) Design locale routing: `src/app/[locale]/...` or explicit `/es/...` folders; locale list in `src/lib/i18n.ts`; correct `<html lang>` per locale (root layout currently hard-codes `lang="en"`).
+- [x] (15 Dec: `src/lib/doc-ui.ts` English, `src/lib/es-docs.ts` Spanish) UI string dictionary for `business-doc-generator.tsx` (labels, buttons, placeholders, document headings printed on the PDF) with `en` as default and no behaviour change for English.
+- [x] (15 Dec) `hreflang` alternates (`metadata.alternates.languages`) + `x-default`, and alternates in `sitemap.ts`.
+- [x] (15 Dec: also country presets ES/MX/CO/AR/CL/PE and IRPF withholding) Spanish invoice generator `/es/generador-de-facturas` — full UI + page copy + FAQ + HowTo schema, default currency EUR with easy switch to MXN/COP/ARS/USD, tax label "IVA".
+- [x] (16 Dec: the quote page covers both names and prints "Presupuesto" or "Cotización" by country, so do not add a separate cotizaciones page) Spanish receipt `/es/generador-de-recibos` and quote `/es/generador-de-presupuestos` (note "cotización" used in LatAm — cover it in copy).
+- [x] (15 Dec: link under the intro on English pages, header and footer on translated pages) Language switcher in the header/footer (small, links to existing translations only).
+- [ ] Submit: add new URLs to sitemap (automatic since 15 Dec, from `TRANSLATIONS`); IndexNow ping runs on deploy. (Tick once the three Spanish pages are confirmed live.)
 
 ### Weeks 3–4 (28 Dec–10 Jan): Portuguese (BR)
 - [ ] `/pt/gerador-de-recibo`, `/pt/gerador-de-fatura` (Brazil uses "nota fiscal" for official tax invoices — explain clearly this is not an NF-e), `/pt/gerador-de-orcamento`. Default BRL.
@@ -110,7 +110,10 @@ Keep `/llms.txt` updated whenever new sections or languages ship.
 - [ ] **"How to write an invoice in <country>" guides** for the top countries of each locale
       (required fields, tax wording) — max 1 per day, genuinely accurate, linked to the generator.
 - [ ] **Number-to-words in each language** (cheques/receipts: "cantidad en letra", "valor por extenso",
-      "terbilang", "Betrag in Worten") — reuse in the receipt generators.
+      "terbilang", "Betrag in Worten") — reuse in the receipt generators. (16 Dec: Spanish done in `src/lib/amount-in-words.ts`, printed on Spanish receipts; add one function per language there. A standalone Spanish number-to-words page is still open.)
+- [ ] **Keep the last documents on the device.** Quotes are not saved, so "copy to invoice" only works before the
+      page is closed. Save the last few drafts in the browser (opt-in, all languages) so an accepted quote can be
+      turned into an invoice days later.
 - [ ] **Speed:** check generator pages ship minimal JS; lazy-load the PDF library only on "Download".
 
 ## Distribution (owner actions — needs accounts, the daily task can't do these)

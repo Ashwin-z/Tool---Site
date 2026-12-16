@@ -7,6 +7,7 @@ import { blogPosts } from "@/lib/blog-posts";
 import { NOINDEX_TOOL_SLUGS, isBlogPostIndexable } from "@/lib/index-policy";
 import { INVOICE_TEMPLATES } from "@/lib/invoice-templates";
 import { DOC_SLUGS } from "@/lib/business-docs";
+import { TRANSLATED_PATHS, languageAlternates } from "@/lib/i18n";
 
 const BASE_URL = "https://toolmint.tools";
 
@@ -57,6 +58,12 @@ async function getToolRoutes(): Promise<string[]> {
     .sort((a, b) => a.localeCompare(b));
 }
 
+/** hreflang alternates for a path, or nothing when it has no translation. */
+function alternatesFor(route: string): Pick<MetadataRoute.Sitemap[number], "alternates"> {
+  const languages = languageAlternates(route, BASE_URL);
+  return languages ? { alternates: { languages } } : {};
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const routes = [...new Set([...STATIC_ROUTES, ...(await getToolRoutes())])];
 
@@ -83,6 +90,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         : isToolsIndex || isCategory || isDocTool || route === "/invoice-templates"
           ? 0.9
           : 0.7,
+      ...alternatesFor(route),
     };
   });
 
@@ -109,5 +117,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.6,
   }));
 
-  return [...toolEntries, ...templateEntries, ...blogIndexEntry, ...blogPostEntries];
+  const translatedEntries: MetadataRoute.Sitemap = TRANSLATED_PATHS.map((route) => ({
+    url: `${BASE_URL}${route}`,
+    lastModified,
+    changeFrequency: "monthly",
+    priority: 0.9,
+    ...alternatesFor(route),
+  }));
+
+  return [...toolEntries, ...translatedEntries, ...templateEntries, ...blogIndexEntry, ...blogPostEntries];
 }

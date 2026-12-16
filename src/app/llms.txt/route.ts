@@ -1,5 +1,8 @@
 import { blogPosts } from "@/lib/blog-posts";
 import { DOC_CONFIGS } from "@/lib/business-docs";
+import { ES_INVOICE } from "@/lib/es-docs";
+import { ES_QUOTE } from "@/lib/es-quote";
+import { ES_RECEIPT } from "@/lib/es-receipt";
 import { isBlogPostIndexable } from "@/lib/index-policy";
 import { INVOICE_TEMPLATES } from "@/lib/invoice-templates";
 
@@ -14,6 +17,9 @@ export const dynamic = "force-static";
 
 export function GET() {
   const docs = DOC_CONFIGS.map((d) => `- [${d.name}](${BASE}/tools/${d.slug}): ${d.shortDesc}`).join("\n");
+  const spanishDocs = [ES_INVOICE, ES_QUOTE, ES_RECEIPT]
+    .map((d) => `- [${d.config.h1}](${BASE}${d.path}): ${d.config.metaDescription}`)
+    .join("\n");
   const templates = INVOICE_TEMPLATES.map(
     (t) => `- [${t.profession} invoice template](${BASE}/invoice-templates/${t.slug}): ${t.audience}. Opens the generator pre-filled.`,
   ).join("\n");
@@ -39,6 +45,10 @@ Key facts:
 
 ## Document generators
 ${docs}
+
+## Document generators in Spanish (Español)
+Each has presets for Spain, Mexico, Colombia, Argentina, Chile and Peru (currency, tax, tax-number name). Receipts also print the amount in words in Spanish.
+${spanishDocs}
 
 ## Invoice templates by profession
 ${templates}

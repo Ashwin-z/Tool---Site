@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import AdSlot from "@/components/ad-slot";
 import BusinessDocGenerator from "@/components/business-doc-generator";
+import LanguageLinks from "@/components/language-links";
 import ToolBreadcrumbs from "@/components/tool-breadcrumbs";
 import WebAppSchema from "@/components/web-app-schema";
 import { DOC_CONFIGS, getDocConfig } from "@/lib/business-docs";
+import { languageAlternates } from "@/lib/i18n";
 import { INVOICE_TEMPLATES } from "@/lib/invoice-templates";
 import { withBrand } from "@/lib/seo";
 import { getToolBySlug } from "@/lib/tool-categories";
@@ -15,7 +17,7 @@ export function docMetadata(slug: string): Metadata {
     title: cfg.metaTitle,
     description: cfg.metaDescription,
     keywords: cfg.keywords,
-    alternates: { canonical: `/tools/${slug}` },
+    alternates: { canonical: `/tools/${slug}`, languages: languageAlternates(`/tools/${slug}`) },
     openGraph: {
       images: ["/opengraph-image"],
       title: withBrand(cfg.metaTitle),
@@ -77,6 +79,7 @@ export default function DocGeneratorPage({ slug }: { slug: string }) {
         <h1 className="font-display text-3xl font-bold leading-[1.1] tracking-[-0.02em] text-foreground md:text-5xl">{cfg.h1}</h1>
         <p className="mt-3 max-w-3xl text-sm leading-7 text-muted md:text-base">{cfg.intro}</p>
         <p className="mt-2 text-xs font-medium text-muted">Free · No signup · No watermark · Any currency · Works on phone</p>
+        <LanguageLinks path={`/tools/${slug}`} label="Also available in:" className="mt-2" />
 
         <div className="mt-8">
           <BusinessDocGenerator slug={slug} />

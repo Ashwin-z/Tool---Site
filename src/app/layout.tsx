@@ -5,10 +5,9 @@ import { DM_Sans, Syne } from "next/font/google";
 import "./globals.css";
 import AnalyticsScripts from "@/components/analytics-scripts";
 import { BRAND_META_DESCRIPTION } from "@/lib/brand";
+import HtmlShell from "@/components/html-shell";
+import { ChromeBottom, ChromeTop } from "@/components/site-chrome";
 import SiteFooter from "@/components/site-footer";
-import SiteHeader from "@/components/site-header";
-import SiteNav from "@/components/site-nav";
-import MobileSidebar from "@/components/mobile-sidebar";
 import { NavShellProvider } from "@/components/nav-shell-context";
 import { ThemeProvider } from "@/components/theme-context";
 
@@ -80,16 +79,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <HtmlShell>
       <body className={`${syne.variable} ${dmSans.variable} antialiased`}>
         <ThemeProvider>
           <NavShellProvider>
             <div className="min-h-screen" style={{ background: "var(--background)", color: "var(--foreground)" }}>
-              <SiteHeader />
-              <SiteNav />
-              <MobileSidebar />
+              <ChromeTop />
               {children}
-              <SiteFooter />
+              <ChromeBottom>
+                <SiteFooter />
+              </ChromeBottom>
             </div>
             <AnalyticsScripts />
             {adsEnabled && (
@@ -104,6 +103,6 @@ export default function RootLayout({
           </NavShellProvider>
         </ThemeProvider>
       </body>
-    </html>
+    </HtmlShell>
   );
 }
