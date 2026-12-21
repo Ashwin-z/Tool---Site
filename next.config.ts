@@ -39,6 +39,12 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       {
+        // No hub page for downloadable templates yet. Temporary, so the URL can be used later.
+        source: "/templates",
+        destination: "/invoice-templates",
+        permanent: false,
+      },
+      {
         source: "/tools/pdf-compressor",
         destination: "/tools/compress-pdf",
         permanent: true,

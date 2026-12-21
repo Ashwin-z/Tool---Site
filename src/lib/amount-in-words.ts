@@ -7,6 +7,10 @@
  *
  * Spanish spelling follows the RAE (Ortografía, "Los numerales cardinales"):
  * "veintiún mil", "ciento un euros", "un millón de euros", "doscientas libras".
+ *
+ * Portuguese follows Brazilian usage (TJMG style notes, Dicio): no commas, no
+ * "um mil", and "e" before the last class only when it is below 100 or a round
+ * hundred: "mil e duzentos", but "mil duzentos e trinta".
  */
 import type { Locale } from "@/lib/i18n";
 
@@ -121,8 +125,85 @@ function amountInWordsEs(value: number, currency: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
+/** Returns lower case: Portuguese receipts use the amount inside a sentence (`DocUi.statement`). */
+type PtCurrency = { one: string; many: string; cents?: [string, string]; feminine?: boolean };
+
+const CENTAVOS: [string, string] = ["centavo", "centavos"];
+const PT_CURRENCIES: Record<string, PtCurrency> = {
+  BRL: { one: "real", many: "reais", cents: CENTAVOS },
+  USD: { one: "dólar americano", many: "dólares americanos", cents: CENTAVOS },
+  EUR: { one: "euro", many: "euros", cents: ["cêntimo", "cêntimos"] },
+  GBP: { one: "libra esterlina", many: "libras esterlinas", cents: ["pêni", "pence"], feminine: true },
+  ARS: { one: "peso argentino", many: "pesos argentinos", cents: CENTAVOS },
+  UYU: { one: "peso uruguaio", many: "pesos uruguaios", cents: ["centésimo", "centésimos"] },
+  PYG: { one: "guarani", many: "guaranis" },
+  CHF: { one: "franco suíço", many: "francos suíços", cents: ["cêntimo", "cêntimos"] },
+  CAD: { one: "dólar canadense", many: "dólares canadenses", cents: CENTAVOS },
+  AUD: { one: "dólar australiano", many: "dólares australianos", cents: CENTAVOS },
+  JPY: { one: "iene", many: "ienes" },
+};
+
+const PT_SMALL = [
+  "zero", "um", "dois", "três", "quatro", "cinco", "seis", "sete", "oito", "nove",
+  "dez", "onze", "doze", "treze", "quatorze", "quinze", "dezesseis", "dezessete", "dezoito", "dezenove",
+];
+const PT_TENS = ["", "", "vinte", "trinta", "quarenta", "cinquenta", "sessenta", "setenta", "oitenta", "noventa"];
+const PT_HUNDREDS = [
+  "", "cento", "duzentos", "trezentos", "quatrocentos", "quinhentos", "seiscentos", "setecentos", "oitocentos", "novecentos",
+];
+
+/** 1–999. Feminine: "duzentas e vinte e duas libras". */
+function ptBelowThousand(n: number, feminine: boolean): string {
+  if (n === 100) return "cem";
+  const parts: string[] = [];
+  const hundreds = Math.floor(n / 100);
+  const rest = n % 100;
+  if (hundreds) parts.push(feminine && hundreds > 1 ? PT_HUNDREDS[hundreds].replace(/os$/, "as") : PT_HUNDREDS[hundreds]);
+  if (rest >= 20) parts.push(PT_TENS[Math.floor(rest / 10)]);
+  const unit = rest < 20 ? rest : rest % 10;
+  if (unit) parts.push(feminine && unit === 1 ? "uma" : feminine && unit === 2 ? "duas" : PT_SMALL[unit]);
+  return parts.join(" e ");
+}
+
+/** A whole number before a noun, up to 999 999 999 999. */
+function ptInteger(n: number, feminine = false): string {
+  if (n === 0) return "zero";
+  const classes: [number, (v: number) => string][] = [
+    // "milhão" and "bilhão" are masculine whatever the currency.
+    [Math.floor(n / 1e9), (v) => (v === 1 ? "um bilhão" : `${ptBelowThousand(v, false)} bilhões`)],
+    [Math.floor(n / 1e6) % 1000, (v) => (v === 1 ? "um milhão" : `${ptBelowThousand(v, false)} milhões`)],
+    [Math.floor(n / 1e3) % 1000, (v) => (v === 1 ? "mil" : `${ptBelowThousand(v, feminine)} mil`)],
+    [n % 1000, (v) => ptBelowThousand(v, feminine)],
+  ];
+  const used = classes.filter(([v]) => v > 0);
+  return used
+    .map(([v, write], i) => {
+      if (i === 0) return write(v);
+      const last = i === used.length - 1;
+      return `${last && (v < 100 || v % 100 === 0) ? " e " : " "}${write(v)}`;
+    })
+    .join("");
+}
+
+function amountInWordsPt(value: number, currency: string): string {
+  const c = PT_CURRENCIES[currency];
+  if (!c) return "";
+  const totalCents = c.cents ? Math.round(value * 100) : Math.round(value) * 100;
+  const whole = Math.floor(totalCents / 100);
+  const cents = totalCents % 100;
+  if (totalCents <= 0 || whole >= 1e12) return "";
+  const parts: string[] = [];
+  if (whole) {
+    const link = whole >= 1_000_000 && whole % 1_000_000 === 0 ? " de " : " ";
+    parts.push(`${ptInteger(whole, c.feminine)}${link}${whole === 1 ? c.one : c.many}`);
+  }
+  if (cents && c.cents) parts.push(`${ptInteger(cents)} ${cents === 1 ? c.cents[0] : c.cents[1]}`);
+  return parts.join(" e ");
+}
+
 const WRITERS: Partial<Record<Locale, (value: number, currency: string) => string>> = {
   es: amountInWordsEs,
+  pt: amountInWordsPt,
 };
 
 /** Empty when the language or currency isn't supported, or the amount is zero. */

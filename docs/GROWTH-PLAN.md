@@ -68,10 +68,14 @@ traffic would earn ~nothing from ads, and Yandex (not Google) dominates search t
 - [x] (15 Dec: also country presets ES/MX/CO/AR/CL/PE and IRPF withholding) Spanish invoice generator `/es/generador-de-facturas` — full UI + page copy + FAQ + HowTo schema, default currency EUR with easy switch to MXN/COP/ARS/USD, tax label "IVA".
 - [x] (16 Dec: the quote page covers both names and prints "Presupuesto" or "Cotización" by country, so do not add a separate cotizaciones page) Spanish receipt `/es/generador-de-recibos` and quote `/es/generador-de-presupuestos` (note "cotización" used in LatAm — cover it in copy).
 - [x] (15 Dec: link under the intro on English pages, header and footer on translated pages) Language switcher in the header/footer (small, links to existing translations only).
-- [ ] Submit: add new URLs to sitemap (automatic since 15 Dec, from `TRANSLATIONS`); IndexNow ping runs on deploy. (Tick once the three Spanish pages are confirmed live.)
+- [x] (18 Dec: all three Spanish pages are in the live sitemap) Submit: add new URLs to sitemap (automatic since 15 Dec, from `TRANSLATIONS`); IndexNow ping runs on deploy.
 
 ### Weeks 3–4 (28 Dec–10 Jan): Portuguese (BR)
 - [ ] `/pt/gerador-de-recibo`, `/pt/gerador-de-fatura` (Brazil uses "nota fiscal" for official tax invoices — explain clearly this is not an NF-e), `/pt/gerador-de-orcamento`. Default BRL.
+      - [x] `/pt/gerador-de-recibo` (19 Dec). Shared Portuguese text is in `src/lib/pt-docs.ts`; hreflang is `pt`, html lang is `pt-BR`.
+      - [x] `/pt/gerador-de-orcamento` (20 Dec). Also covers "proposta comercial" (a button changes the printed title), so do not add a separate page for it. Links to the receipt with "Fazer o recibo".
+      - [ ] `/pt/gerador-de-fatura`. When it is live, offer it from the quote as well (`conversions` in `src/lib/pt-quote.ts`) and replace the English invoice link on both Portuguese pages.
+      - [ ] February 2027: re-check the 2027 rules on the receipt page (MEI and DASN-Simei, CNPJ for individuals, rent) and remove the wording about 2026. Also re-check the tax FAQ on the quote page.
 - [ ] Spanish: 3 translated profession templates (only professions with real demand).
 
 ### Weeks 5–6 (11–24 Jan): Indonesian + German
@@ -101,6 +105,15 @@ Keep `/llms.txt` updated whenever new sections or languages ship.
       generate a real .docx/.xlsx in the browser (the `docx` and `exceljs` packages are already
       installed) plus a "use the online generator instead" call to action. Start with invoice,
       receipt, quotation. Later: the same in each new language.
+      - [x] Invoice, Word and Excel (18 Dec: `/templates/invoice-template-word`, `/templates/invoice-template-excel`).
+            Files and preview come from `src/lib/template-files.ts`, page copy from `src/lib/template-pages.ts`.
+      - [x] Receipt, Word and Excel (21 Dec: `/templates/receipt-template-word`, `/templates/receipt-template-excel`).
+            Covers payment, cash, rent and deposit receipts with a button, so do not add separate pages for those types
+            unless Search Console shows demand (rent receipt is the most likely one).
+      - [ ] Quotation, Word and Excel: add the document type to `TEMPLATE_DOCS` and pages to `TEMPLATE_PAGES`. It needs a valid-until
+            date, a space for approval instead of bank details, and its own log (sent, accepted, declined). Then link both from the
+            quotation and estimate generators and consider a real `/templates` hub page (it redirects to `/invoice-templates` now).
+      - [ ] Excel GST invoice for India (HSN/SAC column, CGST and SGST or IGST): a separate, specific page, after checking the rules.
 - [ ] **Embeddable widget for backlinks.** A small "free invoice/GST/late-fee calculator" embed
       (iframe snippet with a credit link) that bloggers and accountants can paste into their sites.
       Each embed = a backlink, which is what the site lacks most (authority is the main reason pages sit on page 3–5).
@@ -110,7 +123,7 @@ Keep `/llms.txt` updated whenever new sections or languages ship.
 - [ ] **"How to write an invoice in <country>" guides** for the top countries of each locale
       (required fields, tax wording) — max 1 per day, genuinely accurate, linked to the generator.
 - [ ] **Number-to-words in each language** (cheques/receipts: "cantidad en letra", "valor por extenso",
-      "terbilang", "Betrag in Worten") — reuse in the receipt generators. (16 Dec: Spanish done in `src/lib/amount-in-words.ts`, printed on Spanish receipts; add one function per language there. A standalone Spanish number-to-words page is still open.)
+      "terbilang", "Betrag in Worten") — reuse in the receipt generators. (16 Dec: Spanish done in `src/lib/amount-in-words.ts`, printed on Spanish receipts; add one function per language there. A standalone Spanish number-to-words page is still open. 19 Dec: Brazilian Portuguese done in the same file, printed inside the declaration on the receipt; a standalone "valor por extenso" page is open.)
 - [ ] **Keep the last documents on the device.** Quotes are not saved, so "copy to invoice" only works before the
       page is closed. Save the last few drafts in the browser (opt-in, all languages) so an accepted quote can be
       turned into an invoice days later.

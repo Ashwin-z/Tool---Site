@@ -17,7 +17,8 @@ import {
   formatPlainNumber,
   getDocConfig,
 } from "@/lib/business-docs";
-import { type Conversion, type DocUi, EN_UI, fill } from "@/lib/doc-ui";
+import { type Conversion, type DocUi, type DocVariant, EN_UI, fill, taxIdKind } from "@/lib/doc-ui";
+import { LANG_TAGS } from "@/lib/i18n";
 
 /**
  * English keeps its original key. Other languages get their own, because the
@@ -82,6 +83,34 @@ function hexToRgb(hex: string): [number, number, number] {
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
 
+/** Suggested lines of a document variant, with the month of the document date filled in. */
+function variantLines(variant: DocVariant, date: string, locale: DocUi["locale"]): LineItem[] {
+  const day = new Date(`${date}T00:00:00`);
+  const month = Number.isNaN(day.getTime())
+    ? ""
+    : new Intl.DateTimeFormat(LANG_TAGS[locale], { month: "long", year: "numeric" }).format(day);
+  return variant.lines.map((line) => ({ description: fill(line, { month }).trim(), quantity: 1, rate: 0 }));
+}
+
+/** "Received from X the sum of Y (in words) for Z", for languages whose receipts are written that way. */
+function receiptStatement(ui: DocUi, d: DocDraft, amount: number, words: string): string {
+  const text = ui.statement;
+  if (!text || !words) return words;
+  const id = d.to.taxId.trim();
+  const name = d.to.name.trim() || text.noPayer;
+  const payer = id ? `${name}, ${taxIdKind(ui, id)?.label ?? ui.taxId} ${id},` : name;
+  const items = d.items
+    .filter((it) => it.description.trim() && (Number(it.quantity) || 0) * (Number(it.rate) || 0) > 0)
+    .map((it) => it.description.trim().replace(/[.;,]+$/, ""))
+    .join("; ");
+  return fill(taxIdKind(ui, d.from.taxId)?.company ? text.plural : text.singular, {
+    payer,
+    amount: formatMoney(amount, d.currency, true, ui.locale),
+    words,
+    items: items ? fill(text.items, { items }) : "",
+  });
+}
+
 const inputCls =
   "w-full rounded-lg border px-3 py-2 text-sm outline-none transition focus:border-[var(--accent)]";
 const inputStyle = { background: "var(--surface)", borderColor: "var(--border-strong)", color: "var(--foreground)" };
@@ -104,6 +133,24 @@ function Field({
       </span>
       {children}
     </label>
+  );
+}
+
+function ChoiceButton({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onClick}
+      className="rounded-lg border px-3 py-1.5 text-sm font-medium"
+      style={{
+        borderColor: active ? "var(--accent)" : "var(--border-strong)",
+        background: active ? "rgba(108,99,255,0.15)" : "transparent",
+        color: active ? "var(--foreground)" : "var(--muted)",
+      }}
+    >
+      {children}
+    </button>
   );
 }
 
@@ -237,7 +284,7 @@ async function renderPdf(cfg: DocToolConfig, d: DocDraft, showCredit: boolean, u
       ...(p.address ? p.address.split("\n") : []),
       p.email,
       p.phone,
-      p.taxId ? `${labels.taxId}: ${p.taxId}` : "",
+      p.taxId ? `${taxIdKind(ui, p.taxId)?.label ?? labels.taxId}: ${p.taxId}` : "",
     ].filter(Boolean);
     for (const line of lines) {
       const wrapped = doc.splitTextToSize(line, width);
@@ -387,11 +434,14 @@ export default function BusinessDocGenerator({ slug, config, ui = EN_UI, initial
   const [downloaded, setDownloaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [countryId, setCountryId] = useState<string | null>(ui.countries?.[0]?.id ?? null);
+  const [variantId, setVariantId] = useState<string | null>(ui.variants?.[0]?.id ?? null);
+  const suggestedLines = useRef<string[]>([]);
   const loaded = useRef(false);
 
   const country = ui.countries?.find((c) => c.id === countryId) ?? null;
+  const variant = ui.variants?.find((v) => v.id === variantId) ?? null;
   const labels: PrintLabels = {
-    docTitle: country?.docTitle ?? cfg.docTitle,
+    docTitle: country?.docTitle ?? variant?.docTitle ?? cfg.docTitle,
     taxId: country?.taxIdLabel ?? (cfg.taxIdProminent ? ui.taxIdProminent : ui.taxId),
     withholding: country?.withholdingLabel ?? ui.withholdingField ?? "",
   };
@@ -470,7 +520,8 @@ export default function BusinessDocGenerator({ slug, config, ui = EN_UI, initial
   }, [carriesTax, cfg, initial, ui]);
 
   const totals = useMemo(() => computeTotals(draft), [draft]);
-  const words = toWords && showWords ? toWords(ui.locale, totals.paid || totals.total, draft.currency) : "";
+  const received = totals.paid || totals.total;
+  const words = toWords && showWords ? receiptStatement(ui, draft, received, toWords(ui.locale, received, draft.currency)) : "";
   const set = useCallback(<K extends keyof DocDraft>(k: K, v: DocDraft[K]) => setDraft((d) => ({ ...d, [k]: v })), []);
 
   const setItem = (i: number, patch: Partial<LineItem>) =>
@@ -594,8 +645,13 @@ export default function BusinessDocGenerator({ slug, config, ui = EN_UI, initial
   })();
 
   const resetDoc = () => {
+    const blank = blankDraft(cfg);
+    if (variant) {
+      blank.items = variantLines(variant, blank.date, ui.locale);
+      suggestedLines.current = blank.items.map((it) => it.description);
+    }
     setDraft((d) => ({
-      ...blankDraft(cfg),
+      ...blank,
       from: d.from,
       logo: d.logo,
       accent: d.accent,
@@ -622,35 +678,52 @@ export default function BusinessDocGenerator({ slug, config, ui = EN_UI, initial
     setDraft((d) => ({ ...d, currency: next.currency, taxLabel: next.taxLabel, taxRate: carriesTax ? next.taxRate : 0, withholdingRate: 0 }));
   };
 
+  const chooseVariant = (next: DocVariant) => {
+    const previous = suggestedLines.current;
+    const lines = variantLines(next, draft.date, ui.locale);
+    suggestedLines.current = lines.map((it) => it.description);
+    setVariantId(next.id);
+    setDraft((d) => {
+      // Lines the user wrote or priced stay; only our own untouched suggestions are swapped.
+      const own = d.items.filter((it) => Number(it.rate) || (it.description.trim() && !previous.includes(it.description)));
+      return { ...d, items: own.length ? own : lines };
+    });
+  };
+
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       {/* ---------------- Form ---------------- */}
       <div className="space-y-5">
+        {ui.variants && (
+          <div role="group" aria-label={ui.variantQuestion}>
+            <div className={labelCls} style={labelStyle}>
+              {ui.variantQuestion}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {ui.variants.map((v) => (
+                <ChoiceButton key={v.id} active={v.id === variantId} onClick={() => chooseVariant(v)}>
+                  {v.label}
+                </ChoiceButton>
+              ))}
+            </div>
+            {variant && (
+              <p className="mt-2 text-xs leading-5" style={{ color: "var(--muted)" }}>
+                {variant.note}
+              </p>
+            )}
+          </div>
+        )}
         {ui.countries && (
           <div role="group" aria-label={ui.countryQuestion}>
             <div className={labelCls} style={labelStyle}>
               {ui.countryQuestion}
             </div>
             <div className="flex flex-wrap gap-2">
-              {ui.countries.map((c) => {
-                const active = c.id === countryId;
-                return (
-                  <button
-                    key={c.id}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => chooseCountry(c.id)}
-                    className="rounded-lg border px-3 py-1.5 text-sm font-medium"
-                    style={{
-                      borderColor: active ? "var(--accent)" : "var(--border-strong)",
-                      background: active ? "rgba(108,99,255,0.15)" : "transparent",
-                      color: active ? "var(--foreground)" : "var(--muted)",
-                    }}
-                  >
-                    {c.label}
-                  </button>
-                );
-              })}
+              {ui.countries.map((c) => (
+                <ChoiceButton key={c.id} active={c.id === countryId} onClick={() => chooseCountry(c.id)}>
+                  {c.label}
+                </ChoiceButton>
+              ))}
             </div>
             {country && (
               <p className="mt-2 text-xs leading-5" style={{ color: "var(--muted)" }}>
@@ -691,7 +764,7 @@ export default function BusinessDocGenerator({ slug, config, ui = EN_UI, initial
               <div key={i} className="grid grid-cols-12 gap-2">
                 <input
                   aria-label={fill(ui.itemDescriptionAria, { n: i + 1 })}
-                  placeholder={ui.description}
+                  placeholder={variant?.placeholder ?? ui.description}
                   className={`${inputCls} ${cfg.showPrices ? "col-span-12 sm:col-span-5" : "col-span-9"}`}
                   style={inputStyle}
                   value={it.description}
@@ -764,12 +837,16 @@ export default function BusinessDocGenerator({ slug, config, ui = EN_UI, initial
                   ))}
                 </select>
               </Field>
-              <Field label={ui.taxName}>
-                <input className={inputCls} style={inputStyle} value={draft.taxLabel} onChange={(e) => set("taxLabel", e.target.value)} placeholder={ui.taxNamePlaceholder} />
-              </Field>
-              <Field label={ui.taxRate}>
-                <input className={inputCls} style={inputStyle} type="number" min="0" step="any" value={draft.taxRate} onChange={(e) => set("taxRate", parseFloat(e.target.value) || 0)} />
-              </Field>
+              {!ui.hideTax && (
+                <>
+                  <Field label={ui.taxName}>
+                    <input className={inputCls} style={inputStyle} value={draft.taxLabel} onChange={(e) => set("taxLabel", e.target.value)} placeholder={ui.taxNamePlaceholder} />
+                  </Field>
+                  <Field label={ui.taxRate}>
+                    <input className={inputCls} style={inputStyle} type="number" min="0" step="any" value={draft.taxRate} onChange={(e) => set("taxRate", parseFloat(e.target.value) || 0)} />
+                  </Field>
+                </>
+              )}
               {ui.withholdingField && (
                 <Field label={`${labels.withholding} %`}>
                   <input
@@ -984,7 +1061,7 @@ export default function BusinessDocGenerator({ slug, config, ui = EN_UI, initial
                   <div className="whitespace-pre-line text-slate-600">{p.address}</div>
                   {p.email && <div className="text-slate-600">{p.email}</div>}
                   {p.phone && <div className="text-slate-600">{p.phone}</div>}
-                  {p.taxId && <div className="text-slate-600">{country?.taxIdLabel ?? ui.taxId}: {p.taxId}</div>}
+                  {p.taxId && <div className="text-slate-600">{taxIdKind(ui, p.taxId)?.label ?? country?.taxIdLabel ?? ui.taxId}: {p.taxId}</div>}
                 </div>
               ))}
             </div>

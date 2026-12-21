@@ -7,7 +7,7 @@ import WebAppSchema from "@/components/web-app-schema";
 import type { DocToolConfig } from "@/lib/business-docs";
 import type { DocUi } from "@/lib/doc-ui";
 import type { LocalizedDocPage } from "@/lib/es-docs";
-import { OG_LOCALES, type Locale, languageAlternates } from "@/lib/i18n";
+import { LANG_TAGS, OG_LOCALES, type Locale, languageAlternates } from "@/lib/i18n";
 import { withBrand } from "@/lib/seo";
 
 /** Metadata for a translated document page. */
@@ -56,7 +56,7 @@ export default function LocalizedDocPageView({ page, ui }: { page: LocalizedDocP
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    inLanguage: ui.locale,
+    inLanguage: LANG_TAGS[ui.locale],
     mainEntity: cfg.faqs.map((f) => ({
       "@type": "Question",
       name: f.q,
@@ -66,14 +66,14 @@ export default function LocalizedDocPageView({ page, ui }: { page: LocalizedDocP
   const howToSchema = {
     "@context": "https://schema.org",
     "@type": "HowTo",
-    inLanguage: ui.locale,
+    inLanguage: LANG_TAGS[ui.locale],
     name: page.howTo.name,
     step: page.howTo.steps.map((s) => ({ "@type": "HowToStep", name: s.name, text: s.text })),
   };
 
   return (
     <>
-      <WebAppSchema slug={cfg.slug} path={page.path} inLanguage={ui.locale} name={cfg.name} description={cfg.metaDescription} />
+      <WebAppSchema slug={cfg.slug} path={page.path} inLanguage={LANG_TAGS[ui.locale]} name={cfg.name} description={cfg.metaDescription} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(howToSchema) }} />
       <main className="mx-auto min-h-screen w-full max-w-7xl px-4 pb-10 pt-10 sm:px-6">

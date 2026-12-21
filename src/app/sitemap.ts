@@ -6,6 +6,7 @@ import { unavailableToolSlugs } from "@/lib/tool-availability";
 import { blogPosts } from "@/lib/blog-posts";
 import { NOINDEX_TOOL_SLUGS, isBlogPostIndexable } from "@/lib/index-policy";
 import { INVOICE_TEMPLATES } from "@/lib/invoice-templates";
+import { TEMPLATE_PAGES } from "@/lib/template-pages";
 import { DOC_SLUGS } from "@/lib/business-docs";
 import { TRANSLATED_PATHS, languageAlternates } from "@/lib/i18n";
 
@@ -110,6 +111,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }));
 
+  const templateFileEntries: MetadataRoute.Sitemap = TEMPLATE_PAGES.map((p) => ({
+    url: `${BASE_URL}/templates/${p.slug}`,
+    lastModified,
+    changeFrequency: "monthly",
+    priority: 0.9,
+  }));
+
   const blogPostEntries: MetadataRoute.Sitemap = blogPosts.filter(isBlogPostIndexable).map((post) => ({
     url: `${BASE_URL}/blog/${post.slug}`,
     lastModified: new Date(post.updatedAt ?? post.publishedAt),
@@ -125,5 +133,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...alternatesFor(route),
   }));
 
-  return [...toolEntries, ...translatedEntries, ...templateEntries, ...blogIndexEntry, ...blogPostEntries];
+  return [...toolEntries, ...translatedEntries, ...templateFileEntries, ...templateEntries, ...blogIndexEntry, ...blogPostEntries];
 }

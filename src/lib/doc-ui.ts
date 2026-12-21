@@ -26,6 +26,35 @@ export type CountryPreset = {
   docTitle?: string;
 };
 
+/**
+ * A common use of the same document ("rent receipt"). Choosing one changes the
+ * printed title and suggests the lines, but never replaces what was typed.
+ */
+export type DocVariant = {
+  id: string;
+  label: string;
+  docTitle: string;
+  /** Shown under the buttons. */
+  note: string;
+  /** Suggested line descriptions. `{month}` becomes "janeiro de 2027". */
+  lines: string[];
+  /** Example inside an empty description box. */
+  placeholder: string;
+};
+
+/**
+ * Sentence that confirms the payment. Placeholders: {payer} {amount} {words} {items}.
+ * The plural is used when the person paid is a company.
+ */
+export type DocStatement = {
+  singular: string;
+  plural: string;
+  /** Added when at least one line with a price has a description. */
+  items: string;
+  /** Printed when the payer's name is empty. */
+  noPayer: string;
+};
+
 /** A button that copies the current document into another generator. */
 export type Conversion = { slug: string; href: string; label: string };
 
@@ -126,6 +155,14 @@ export type DocUi = {
   amountInWords?: string;
   /** Checkbox that turns that line off. */
   amountInWordsToggle?: string;
+  /** Prints a full sentence under `amountInWords` instead of the words alone. */
+  statement?: DocStatement;
+  variantQuestion?: string;
+  variants?: DocVariant[];
+  /** Tax numbers recognised by length, e.g. 11 = CPF, 14 = CNPJ. `company` selects the plural statement. */
+  taxIdKinds?: { length: number; label: string; company?: boolean }[];
+  /** Removes the tax name and rate, where adding a tax on top would be wrong. */
+  hideTax?: boolean;
   /** Next documents offered for each kind. Only list pages that exist in this language. */
   conversions?: Partial<Record<DocKind, Conversion[]>>;
 };
@@ -224,6 +261,12 @@ export const EN_UI: DocUi = {
     "purchase-order": [{ slug: "delivery-note-generator", href: "/tools/delivery-note-generator", label: "Make delivery note" }],
   },
 };
+
+/** "CPF", "CNPJ"… for a given number, or undefined when it can't be told apart. */
+export function taxIdKind(ui: DocUi, value: string) {
+  const length = value.replace(/[^0-9a-z]/gi, "").length;
+  return ui.taxIdKinds?.find((k) => k.length === length);
+}
 
 /** Fill `{name}` placeholders. */
 export function fill(template: string, values: Record<string, string | number>): string {

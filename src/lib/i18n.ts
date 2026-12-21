@@ -14,19 +14,32 @@
 
 export const DEFAULT_LOCALE = "en";
 
-export const LOCALES = ["en", "es"] as const;
+export const LOCALES = ["en", "es", "pt"] as const;
 export type Locale = (typeof LOCALES)[number];
 
 /** Language names in their own language, for the switcher. */
 export const LOCALE_NAMES: Record<Locale, string> = {
   en: "English",
   es: "Español",
+  pt: "Português",
+};
+
+/**
+ * Language of the text itself, for <html lang>, schema and date names. The
+ * Portuguese pages are written for Brazil, but their hreflang stays "pt" so
+ * they can also be shown elsewhere while there is no European version.
+ */
+export const LANG_TAGS: Record<Locale, string> = {
+  en: "en",
+  es: "es",
+  pt: "pt-BR",
 };
 
 /** `og:locale` values. */
 export const OG_LOCALES: Record<Locale, string> = {
   en: "en_US",
   es: "es_ES",
+  pt: "pt_BR",
 };
 
 /**
@@ -36,8 +49,8 @@ export const OG_LOCALES: Record<Locale, string> = {
  */
 export const TRANSLATIONS: Partial<Record<Locale, string>>[] = [
   { en: "/tools/invoice-generator", es: "/es/generador-de-facturas" },
-  { en: "/tools/receipt-generator", es: "/es/generador-de-recibos" },
-  { en: "/tools/quotation-generator", es: "/es/generador-de-presupuestos" },
+  { en: "/tools/receipt-generator", es: "/es/generador-de-recibos", pt: "/pt/gerador-de-recibo" },
+  { en: "/tools/quotation-generator", es: "/es/generador-de-presupuestos", pt: "/pt/gerador-de-orcamento" },
 ];
 
 /** Language of a URL path, from its first segment. */

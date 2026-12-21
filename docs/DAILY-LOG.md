@@ -3,6 +3,67 @@
 Newest entry on top. One entry per scheduled run. The first line of the newest entry is used
 as the git commit message by `scripts/windows/daily-push.bat`, so keep it short and descriptive, and never put quotes ("), & or % in it (Windows batch breaks on them).
 
+## 2026-12-21 — Downloadable receipt templates for Word and Excel
+- New page `/templates/receipt-template-word`: an editable one-page .docx in three designs and six colours, with a signature line. Four types as buttons: receipt, cash receipt, rent receipt and deposit receipt. Each changes the title, the hint in the first line, one detail at the top right and the note.
+- New page `/templates/receipt-template-excel`: the same four types. It works out tax, part payments and the balance still due, and shows Paid in full, Part payment or Overpaid. Also has a list of payment methods, a Receipt log sheet (this month, all receipts, cash) and a How to use sheet. No macros.
+- Links to both pages added to the menu, footer, receipt generator, cash receipt generator, invoice templates page and site map. sitemap.xml and llms.txt pick them up by themselves.
+- Why this and not Portuguese: the last two runs were language work, and rule 8 asks for a traffic multiplier about every third run. Quotation templates were left for another day so each document gets its own proper page.
+- Files: edited `src/lib/{template-files,template-pages}.ts`, `src/components/{template-download,doc-generator-page,site-nav,mobile-sidebar,site-footer}.tsx`, `src/app/templates/[slug]/page.tsx`, `src/app/invoice-templates/page.tsx`, `src/app/site-map/page.tsx`. No new source files.
+- Checks: type-check passes. Full production build passes in a separate copy (fonts replaced by a placeholder there) and the metadata audit passes. Browser-tested all four types in both formats, every link in the main part of both pages, and phone width. Excel formulas recalculated with test numbers (part payments, discount, tax, overpayment, log totals) and were correct. 72 invoice files made before and after the change have identical contents, so the invoice templates still work as before.
+- Not tested: the files were opened in LibreOffice, not in Microsoft Word, Excel, Google Docs or Google Sheets. The tip on printing two copies on one sheet in Word is from general knowledge.
+- Facts checked today: Australian receipt rules (business.gov.au), UK VAT invoices from retailers (VAT Notice 700/21), New York rent receipts (Real Property Law 235-e, on Justia), US receipts for travel costs (26 CFR 1.274-5, search results only).
+- Push check: still nothing pushed since 16 Dec, and the live sitemap (fetched today) has no Word or Excel templates and no Portuguese pages. The work of 18, 19, 20 and 21 Dec is waiting on this PC. The git folder was last touched at 18:00 on 18 Dec, when there was nothing new to send, so the task seems to have run that day but not on 19 or 20 Dec.
+- Disk check: the drive that holds this folder is almost full, about 0.2 GB free of 238 GB. That could make pushes, Windows updates or saving files fail. It is not proven to be the reason for the missed pushes.
+- Next: `/pt/gerador-de-fatura`. After that, quotation templates for Word and Excel (see the notes in the plan).
+- Owner: first free up some space on the C: drive (empty the Recycle Bin, clear Downloads, or use Settings, System, Storage). Aim for at least 10 GB.
+- Owner: then double-click `scripts\windows\daily-push.bat` once (in the tool-site folder). This sends all four days of work, and the site should update within about 30 minutes.
+
+## 2026-12-20 — Portuguese quote generator for Brazil
+- New page `/pt/gerador-de-orcamento`: interface, copy, FAQ, HowTo, metadata, schema and the PDF are all in Brazilian Portuguese. Default currency is the real (BRL) and the suggested validity is 15 days.
+- Five buttons: service, building work, repair, products, and project or freelance. They change the example text, the suggested lines (labour and materials, or labour and parts) and the printed title. The last one prints Proposta comercial, so that search term is covered without a second page.
+- The PDF has blanks for start and end dates, form of payment and the approval of the client, to fill in on screen or by hand.
+- A button copies the quote into the Portuguese receipt (Fazer o recibo). It works only while the page is open, because quotes are not saved, and the page says so.
+- The English and Spanish quote pages now link to the Portuguese one, and the Portuguese receipt links to the new page instead of the English quote tool. No other wording or URL changes there.
+- Files: new `src/lib/pt-quote.ts`, `src/app/pt/gerador-de-orcamento/page.tsx`. Edited `src/lib/{i18n,pt-receipt,es-docs}.ts` (es-docs: only a type, so tables can have fewer than four columns), `src/components/site-chrome.tsx`, `llms.txt/route.ts`, `site-map/page.tsx`.
+- Checks: type-check passes. Full production build passes in a separate copy (fonts replaced by a placeholder there) and the metadata audit passes. Browser-tested the five buttons, PDFs, deposit and discount, quote to receipt, next number, all links and phone width, and made one document each on the English quote, Spanish quote, Spanish invoice and Portuguese receipt pages. hreflang and sitemap entries checked.
+- Facts checked today: consumer code arts. 39, 40 and 70 (Idec, Decon Ceara and legal reference sites) and Codigo Civil arts. 427 and 431 (legal reference sites). planalto.gov.br itself was not opened. Consumer bodies disagree on charging for a quote, and the page says so.
+- Known gaps: the advice on showing taxes is general because rules change in 2027 (February re-check is in the plan). Social share image is still in English.
+- Push check: the 19 Dec push did not run. The newest commit, on this PC and on GitHub, is from 16 Dec. The live sitemap (copy fetched today) has no Word or Excel template pages and no Portuguese pages. So the work of 18, 19 and 20 Dec is waiting on this PC. The cause is not known; Windows skips the task by default if the PC is off, asleep or on battery at 18:00.
+- Next: a traffic multiplier (receipt and quotation templates for Word and Excel), then `/pt/gerador-de-fatura`.
+- Owner: double-click `scripts\windows\daily-push.bat` once (in the tool-site folder). This sends all three days of work, and the site should update within about 30 minutes.
+- Owner: optional, ask a Brazilian Portuguese speaker to read both Portuguese pages once they are live.
+
+## 2026-12-19 — Portuguese receipt generator for Brazil
+- New page `/pt/gerador-de-recibo`: interface, copy, FAQ, HowTo, metadata, schema and the PDF are all in Brazilian Portuguese. Default currency is the real (BRL) and default payment method is Pix.
+- Five receipt types as buttons: simple, service, rent, sale, and down payment or instalment. Each changes the printed title and shows a short tip. Rent also suggests lines for the rent of the month, condominium and IPTU. Lines the visitor has typed or priced are never replaced.
+- The receipt writes the traditional Brazilian sentence by itself (Recebi de ... a quantia de ...), with the amount in words. It switches to the company wording when the receiver enters a CNPJ, and labels CPF and CNPJ correctly.
+- Tax fields are hidden in Portuguese, because adding a tax on top of a Brazilian receipt would be wrong.
+- The English and Spanish receipt pages now link to the Portuguese one. No other wording or URL changes there.
+- Files: new `src/lib/{pt-docs,pt-receipt}.ts`, `src/app/pt/gerador-de-recibo/page.tsx`. Edited `src/lib/{i18n,doc-ui,business-docs,amount-in-words}.ts`, `src/components/{business-doc-generator,html-shell,localized-doc-page,site-chrome}.tsx`, `llms.txt/route.ts`, `site-map/page.tsx`.
+- Checks: type-check passes. Full production build passes in a separate copy (fonts replaced by a placeholder there) and the metadata audit passes. Browser-tested the Portuguese page (rent and part payment, PDFs, new blank, remembered details, phone width, all links) and made one receipt each in Spanish and English to confirm they still work. hreflang and sitemap entries checked. About 40 amounts in words checked by eye.
+- Facts checked today: receipt contents (Codigo Civil arts. 319 and 320, legal reference sites), itemised rent receipts (Lei 8.245 art. 22, planalto.gov.br), Receita Saude for health professionals, gov.br signature, rent rules for individuals, and the CNPJ duty for individuals from 1 Jan 2027 (all Receita Federal or gov.br pages). The MEI change on 1 Jan 2027 comes mainly from several accounting sites; gov.br confirms only the DASN-Simei part.
+- Known gaps: the 2027 tax rules are new and may be adjusted, so the page keeps them general and a February re-check is in the plan. The related links go to English tools until the other Portuguese pages exist. Social share image is still in English.
+- Deploy check: the Word and Excel template pages from 18 Dec were not in the live sitemap (copy fetched on 18 Dec), as expected. They should go out tonight together with this page.
+- Next: `/pt/gerador-de-orcamento`, then `/pt/gerador-de-fatura`. The run after that should be a traffic multiplier (receipt and quotation templates for Word and Excel).
+- Owner: keep the PC on and awake at 18:00 today so the push can run.
+- Owner: optional, ask a Brazilian Portuguese speaker to read the page once it is live.
+
+## 2026-12-18 — Downloadable invoice templates for Word and Excel
+- New page `/templates/invoice-template-word`: an editable .docx in three designs and six colours. The visitor picks currency, tax line, paper size (A4 or Letter), the title Invoice or Tax invoice, and a blank or filled-in version.
+- New page `/templates/invoice-template-excel`: the same choices, with formulas for line amounts, discount, tax, total, due date and balance due. Also has an Invoice log sheet (Open, Overdue or Paid) and a short How to use sheet. No macros.
+- Files are made in the browser and nothing is uploaded. Business details saved in the invoice generator are filled in automatically. The large Word and Excel libraries load only when Download is clicked.
+- Links to both pages added to the menu, footer, invoice generator page, invoice templates page, site map, sitemap.xml and llms.txt. `/templates` redirects (temporarily) to `/invoice-templates`. Corrected the menu text from 18 to 19 professions.
+- Why this and not Portuguese: the last two runs were language work, and rule 8 asks for a traffic multiplier about every third run.
+- Files: new `src/lib/{template-files,template-pages}.ts`, `src/components/template-download.tsx`, `src/app/templates/[slug]/page.tsx`. Edited `next.config.ts`, `sitemap.ts`, `llms.txt/route.ts`, `site-map/page.tsx`, `invoice-templates/page.tsx`, `doc-generator-page.tsx`, `site-nav.tsx`, `mobile-sidebar.tsx`, `site-footer.tsx`.
+- Checks: type-check passes. Full production build passes in a separate copy (fonts replaced by a placeholder there) and the metadata audit passes. Browser-tested both downloads, saved details, phone width, light and dark mode, and every link in the main part of both pages. Formulas were recalculated with test numbers and were correct.
+- Not tested: the files were opened in LibreOffice, not in Microsoft Word, Excel, Google Docs or Google Sheets, which are not available here.
+- Facts checked today: UK invoice contents (GOV.UK) and Australian tax invoice contents (ATO). Other countries are worded generally.
+- Known gaps: one tax rate per invoice; no logo in the files (the pages explain how to add one).
+- Deploy check: the three Spanish pages are in the live sitemap, so the 16 Dec push and the automatic server deploy both worked. No run was logged on 17 Dec.
+- Push timing: this run finished after the 18:00 push, so this work goes out with the next push at 18:00 on 19 Dec.
+- Next: Portuguese (BR), starting with `/pt/gerador-de-recibo`. After that, receipt and quotation templates for Word and Excel.
+- Owner: nothing is required. If you have Word or Excel, download one file from each page once they are live and check that it opens and looks right.
+
 ## 2026-12-16 — Spanish receipt and quote generators
 - New page `/es/generador-de-recibos`: receipts in Spanish with the amount also written in words (for example Ochocientos diecisiete euros con cuarenta céntimos; Mexican 50/100 M.N. and Peruvian con 50/100 soles styles), signature line, part payments with balance, rent receipt example, and a table of when a receipt is not enough in each country.
 - New page `/es/generador-de-presupuestos`: one page for presupuesto and cotización. The country button changes the printed title, currency, tax and tax-number name. Validity date and a line for the client to accept and sign.

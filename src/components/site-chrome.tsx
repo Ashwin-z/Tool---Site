@@ -48,6 +48,26 @@ const CHROME: Record<Exclude<Locale, "en">, ChromeText> = {
     toDark: "Cambiar a modo oscuro",
     rights: "Todos los derechos reservados.",
   },
+  pt: {
+    tagline: "Orçamentos e recibos em PDF grátis para autônomos e pequenos negócios. Sem cadastro e sem enviar seus dados.",
+    docsTitle: "Documentos",
+    docs: [
+      { label: "Gerador de orçamento", href: "/pt/gerador-de-orcamento" },
+      { label: "Gerador de recibo", href: "/pt/gerador-de-recibo" },
+    ],
+    siteTitle: "ToolMint (em inglês)",
+    site: [
+      { label: "Sobre nós", href: "/about" },
+      { label: "Contato", href: "/contact" },
+      { label: "Privacidade", href: "/privacy" },
+      { label: "Cookies", href: "/cookie-policy" },
+      { label: "Termos de uso", href: "/terms" },
+    ],
+    languages: "Idiomas",
+    toLight: "Mudar para o modo claro",
+    toDark: "Mudar para o modo escuro",
+    rights: "Todos os direitos reservados.",
+  },
 };
 
 function Logo({ size }: { size: number }) {

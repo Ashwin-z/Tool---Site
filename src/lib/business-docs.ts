@@ -142,6 +142,7 @@ export const CURRENCIES: { code: string; label: string }[] = [
 export function formatMoney(value: number, currency: string, pdfSafe = false, locale: Locale = "en"): string {
   const safe = Number.isFinite(value) ? value : 0;
   if (locale === "es") return formatMoneyEs(safe, currency);
+  if (locale === "pt") return formatMoneyPt(safe, currency);
   const latinSymbols: Record<string, string> = { USD: "$", EUR: "€", GBP: "£", JPY: "¥" };
   const number = new Intl.NumberFormat("en-US", {
     minimumFractionDigits: currency === "JPY" || currency === "IDR" ? 0 : 2,
@@ -199,9 +200,25 @@ function formatMoneyEs(value: number, currency: string): string {
   return `${sign}${ES_SYMBOLS[currency] ?? `${currency}\u00a0`}${number}`;
 }
 
+/** Brazil writes 1.234,50 whatever the currency. Symbols are ones the PDF fonts can draw. */
+const PT_NO_DECIMALS = new Set(["JPY", "PYG"]);
+const PT_SYMBOLS: Record<string, string> = { BRL: "R$", USD: "US$", EUR: "€", GBP: "£" };
+
+function ptNumber(absolute: number, min: number, max: number): string {
+  return new Intl.NumberFormat("en-US", { minimumFractionDigits: min, maximumFractionDigits: max })
+    .format(absolute)
+    .replace(/[,.]/g, (c) => (c === "," ? "." : ","));
+}
+
+function formatMoneyPt(value: number, currency: string): string {
+  const digits = PT_NO_DECIMALS.has(currency) ? 0 : 2;
+  return `${value < 0 ? "-" : ""}${PT_SYMBOLS[currency] ?? currency}\u00a0${ptNumber(Math.abs(value), digits, digits)}`;
+}
+
 /** Quantities and percentages: "1.5" in English, "1,5" where commas are decimal. */
 export function formatPlainNumber(value: number, currency: string, locale: Locale = "en"): string {
   const safe = Number.isFinite(value) ? value : 0;
+  if (locale === "pt") return `${safe < 0 ? "-" : ""}${ptNumber(Math.abs(safe), 0, 4)}`;
   if (locale !== "es") return String(safe);
   return `${safe < 0 ? "-" : ""}${esNumber(Math.abs(safe), currency, 0, 4)}`;
 }
@@ -249,8 +266,8 @@ export function addDaysISO(iso: string, days: number): string {
 
 export function formatDate(iso: string, locale: Locale = "en"): string {
   if (!iso) return "";
-  // dd/mm/yyyy everywhere Spanish is the main language.
-  if (locale === "es") return iso.split("-").reverse().join("/");
+  // dd/mm/yyyy in Brazil and everywhere Spanish is the main language.
+  if (locale === "es" || locale === "pt") return iso.split("-").reverse().join("/");
   const d = new Date(`${iso}T00:00:00`);
   if (Number.isNaN(d.getTime())) return iso;
   return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });

@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { localeFromPath } from "@/lib/i18n";
+import { LANG_TAGS, localeFromPath } from "@/lib/i18n";
 
 /**
  * Renders <html> with the right `lang` for the current URL.
@@ -12,5 +12,5 @@ import { localeFromPath } from "@/lib/i18n";
  * HTML that crawlers receive, and it stays right on client-side navigation.
  */
 export default function HtmlShell({ children }: { children: React.ReactNode }) {
-  return <html lang={localeFromPath(usePathname())}>{children}</html>;
+  return <html lang={LANG_TAGS[localeFromPath(usePathname())]}>{children}</html>;
 }

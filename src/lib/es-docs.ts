@@ -211,8 +211,8 @@ export type LocalizedDocPage = {
   countries: {
     title: string;
     intro: string;
-    headers: [string, string, string, string];
-    rows: [string, string, string, string][];
+    headers: [string, ...string[]];
+    rows: [string, ...string[]][];
     note: string;
   };
   legal: { title: string; paragraphs: string[] };

@@ -8,6 +8,8 @@ const footerColumns = [
       { label: "Invoice Generator", href: "/tools/invoice-generator" },
       { label: "Quotation Generator", href: "/tools/quotation-generator" },
       { label: "Receipt Generator", href: "/tools/receipt-generator" },
+      { label: "Receipt Template (Word)", href: "/templates/receipt-template-word" },
+      { label: "Receipt Template (Excel)", href: "/templates/receipt-template-excel" },
       { label: "Estimate Generator", href: "/tools/estimate-generator" },
       { label: "Tax Invoice (VAT/GST)", href: "/tools/tax-invoice-generator" },
       { label: "Purchase Order", href: "/tools/purchase-order-generator" },
@@ -17,6 +19,8 @@ const footerColumns = [
   {
     title: "Invoice Templates",
     links: [
+      { label: "Word (.docx)", href: "/templates/invoice-template-word" },
+      { label: "Excel (.xlsx)", href: "/templates/invoice-template-excel" },
       { label: "Freelance Web Developer", href: "/invoice-templates/freelance-web-developer" },
       { label: "Photography", href: "/invoice-templates/photographer" },
       { label: "Graphic Designer", href: "/invoice-templates/graphic-designer" },

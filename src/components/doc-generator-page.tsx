@@ -124,6 +124,39 @@ export default function DocGeneratorPage({ slug }: { slug: string }) {
               <Link href="/invoice-templates" className="mt-4 inline-block text-sm font-medium text-[#6c63ff] hover:underline">
                 See all invoice templates →
               </Link>
+              {cfg.kind === "invoice" && (
+                <p className="mt-4 text-sm leading-7 text-muted">
+                  Prefer to edit a file yourself? Download the{" "}
+                  <Link href="/templates/invoice-template-word" className="font-medium text-[#6c63ff] hover:underline">
+                    invoice template for Word
+                  </Link>{" "}
+                  or the{" "}
+                  <Link href="/templates/invoice-template-excel" className="font-medium text-[#6c63ff] hover:underline">
+                    invoice template for Excel
+                  </Link>
+                  , which adds up the totals for you.
+                </p>
+              )}
+            </section>
+          )}
+
+          {(cfg.kind === "receipt" || cfg.kind === "cash-receipt") && (
+            <section className="mt-14">
+              <h2 className="font-display text-2xl font-bold tracking-tight text-foreground md:text-3xl">
+                Prefer a Word or Excel file?
+              </h2>
+              <p className="mt-2 text-sm leading-7 text-muted">
+                Download the{" "}
+                <Link href="/templates/receipt-template-word" className="font-medium text-[#6c63ff] hover:underline">
+                  receipt template for Word
+                </Link>{" "}
+                to print and sign, or the{" "}
+                <Link href="/templates/receipt-template-excel" className="font-medium text-[#6c63ff] hover:underline">
+                  receipt template for Excel
+                </Link>
+                , which works out part payments and keeps a list of your receipts. Both come in payment, cash, rent and deposit
+                versions.
+              </p>
             </section>
           )}
 
