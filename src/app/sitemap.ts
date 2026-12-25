@@ -109,6 +109,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     lastModified,
     changeFrequency: "monthly",
     priority: 0.8,
+    ...alternatesFor(`/invoice-templates/${t.slug}`),
   }));
 
   const templateFileEntries: MetadataRoute.Sitemap = TEMPLATE_PAGES.map((p) => ({

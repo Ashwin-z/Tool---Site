@@ -6,9 +6,11 @@
  * only when a file is requested. Nothing here touches the DOM or React: the
  * functions return a Blob.
  *
- * To add a document type (quotation), add an entry to TEMPLATE_DOCS. Documents
- * with `receipts` record a payment that was made, so they show how it was paid,
- * the amount received and a signature instead of bank details and a due date.
+ * To add a document type, add an entry to TEMPLATE_DOCS. Documents with
+ * `receipts` record a payment that was made, so they show how it was paid, the
+ * amount received and a signature instead of bank details and a due date.
+ * Quotations offer a price: they show a validity date, an optional deposit and
+ * a place for the client to accept, instead of bank details.
  */
 
 import { CURRENCIES, addDaysISO, formatDate } from "@/lib/business-docs";
@@ -16,7 +18,7 @@ import { CURRENCIES, addDaysISO, formatDate } from "@/lib/business-docs";
 export type TemplateFormat = "word" | "excel";
 export type TemplateStyle = "modern" | "classic" | "minimal";
 export type PaperSize = "a4" | "letter";
-export type TemplateDocKind = "invoice" | "receipt";
+export type TemplateDocKind = "invoice" | "receipt" | "quotation";
 
 export type TemplateItem = { description: string; quantity: number; rate: number };
 
@@ -60,7 +62,16 @@ export type TemplateDoc = {
   generatorHref: string;
   /** Wording per title. Only on documents that record a payment. */
   receipts?: Record<string, ReceiptWording>;
+  /** Lines in the filled-in example, when they differ from the invoice's. */
+  exampleItems?: TemplateItem[];
+  /** Terms printed at the bottom, per title. Falls back to termsText. */
+  notes?: Record<string, string>;
 };
+
+const QUOTE_TERMS =
+  "The prices above are fixed for the work described and stand until the date shown. Anything outside this scope will be quoted separately before it is done.";
+const ESTIMATE_TERMS =
+  "This is an estimate, not a fixed price. It is based on what is known today, and the final cost may change if the work turns out to be different. We will ask you before going more than 10% over this amount.";
 
 export const TEMPLATE_DOCS: Record<TemplateDocKind, TemplateDoc> = {
   invoice: {
@@ -144,6 +155,29 @@ export const TEMPLATE_DOCS: Record<TemplateDocKind, TemplateDoc> = {
         note: "The deposit counts towards the total above. [State when it can and cannot be refunded.]",
       },
     },
+  },
+  quotation: {
+    kind: "quotation",
+    titles: ["Quotation", "Quote", "Estimate"],
+    numberLabel: "Quote no.",
+    sampleNumber: "QUO-0001",
+    dateLabel: "Date",
+    dueLabel: "Valid until",
+    termsDays: 30,
+    toLabel: "Prepared for",
+    lineHint: "[The work or item, and what it includes]",
+    termsText: QUOTE_TERMS,
+    fileName: "quotation-template",
+    excelRows: 15,
+    logName: "Quote log",
+    generatorHref: "/tools/quotation-generator",
+    exampleItems: [
+      { description: "Preparation: fill cracks, sand and mask kitchen and hallway", quantity: 1, rate: 280 },
+      { description: "Kitchen walls and ceiling, two coats", quantity: 1, rate: 520 },
+      { description: "Hallway walls, doors and skirting boards", quantity: 1, rate: 640 },
+      { description: "Paint and materials", quantity: 1, rate: 210 },
+    ],
+    notes: { Quotation: QUOTE_TERMS, Quote: QUOTE_TERMS, Estimate: ESTIMATE_TERMS },
   },
 };
 
@@ -264,6 +298,19 @@ export type TemplateModel = {
   payment: Line[];
   terms: string;
   receipt?: ReceiptParts;
+  quote?: QuoteParts;
+};
+
+/** Extra parts of a quotation. */
+export type QuoteParts = {
+  /** "Total" or "Estimated total". */
+  totalLabel: string;
+  referenceLabel: string;
+  /** Percentage of the total asked for on acceptance; 0 when there is none. */
+  depositRate: number;
+  deposit: number;
+  balance: number;
+  accept: string;
 };
 
 const EXAMPLE_ITEMS: TemplateItem[] = [
@@ -311,12 +358,30 @@ function buildReceiptParts(o: TemplateOptions, w: ReceiptWording, total: number)
   };
 }
 
+/** The example asks for a quarter up front; the blank template leaves the deposit to the user. */
+const EXAMPLE_DEPOSIT = 25;
+
+function buildQuoteParts(o: TemplateOptions, total: number): QuoteParts {
+  const digits = decimalsFor(o.currency);
+  const depositRate = o.example ? EXAMPLE_DEPOSIT : 0;
+  const deposit = round((total * depositRate) / 100, digits);
+  return {
+    totalLabel: o.title === "Estimate" ? "Estimated total" : "Total",
+    referenceLabel: "Project",
+    depositRate,
+    deposit,
+    balance: round(total - deposit, digits),
+    accept: `To accept this ${o.title.toLowerCase()}, sign below and return a copy, or reply in writing before the date at the top.`,
+  };
+}
+
 export function buildTemplateModel(o: TemplateOptions): TemplateModel {
   const doc = TEMPLATE_DOCS[o.kind];
   const wording = doc.receipts?.[o.title] ?? doc.receipts?.[doc.titles[0]];
   const b = o.business;
   const digits = decimalsFor(o.currency);
-  const items = o.example ? (wording?.exampleItems ?? EXAMPLE_ITEMS) : [];
+  const items = o.example ? (wording?.exampleItems ?? doc.exampleItems ?? EXAMPLE_ITEMS) : [];
+  const quoting = doc.kind === "quotation";
   const subtotal = round(items.reduce((s, i) => s + i.quantity * i.rate, 0), digits);
   const tax = o.taxName ? round((subtotal * o.taxRate) / 100, digits) : 0;
   const total = round(subtotal + tax, digits);
@@ -339,7 +404,16 @@ export function buildTemplateModel(o: TemplateOptions): TemplateModel {
       ...own([b.email.trim(), b.phone.trim()].filter(Boolean).join("  |  "), "[Email]  |  [Phone]", "hello@example.com  |  555 0100"),
       ...own(b.taxId, "[Tax or registration number, if you have one]", "12-3456789", "Tax no. "),
     ],
-    to: wording
+    to: quoting
+      ? o.example
+        ? [{ text: "Maria Lopez" }, { text: "8 Orchard Close, Riverton" }, { text: "maria@example.com" }]
+        : [
+            { text: "[Client or company name]", ph: true },
+            { text: "[Contact person, if a company]", ph: true },
+            { text: "[Address, or where the work will be done]", ph: true },
+            { text: "[Client email]", ph: true },
+          ]
+      : wording
       ? o.example
         ? [{ text: "Maria Lopez" }, { text: "8 Orchard Close, Riverton" }]
         : [
@@ -356,9 +430,9 @@ export function buildTemplateModel(o: TemplateOptions): TemplateModel {
           ],
     number: doc.sampleNumber,
     date: o.example ? { text: formatDate(o.today) } : { text: "[Date]", ph: true },
-    due: o.example ? { text: formatDate(addDaysISO(o.today, doc.termsDays)) } : { text: "[Due date]", ph: true },
+    due: o.example ? { text: formatDate(addDaysISO(o.today, doc.termsDays)) } : { text: `[${doc.dueLabel}]`, ph: true },
     reference: o.example
-      ? { text: wording ? wording.exampleReference.replace("{month}", month()) : "PO-7781" }
+      ? { text: wording ? wording.exampleReference.replace("{month}", month()) : quoting ? "Kitchen, hallway" : "PO-7781" }
       : { text: wording?.referenceHint ?? "[If any]", ph: true },
     items,
     lineHint: wording?.lineHint ?? doc.lineHint,
@@ -377,8 +451,9 @@ export function buildTemplateModel(o: TemplateOptions): TemplateModel {
         ],
     terms: o.example && wording?.partPayment
       ? "The deposit counts towards the total above. It can be refunded up to 14 days before the event."
-      : (wording?.note ?? doc.termsText),
+      : (wording?.note ?? doc.notes?.[o.title] ?? doc.termsText),
     receipt: wording && buildReceiptParts(o, wording, total),
+    quote: quoting ? buildQuoteParts(o, total) : undefined,
   };
 }
 
@@ -388,15 +463,30 @@ export function wordDetails(m: TemplateModel): [string, Line][] {
     [m.doc.numberLabel, { text: m.number }],
     [m.doc.dateLabel, m.date],
   ];
-  return m.receipt
-    ? [...number, ["Paid by", m.receipt.method], [m.receipt.referenceLabel, m.reference]]
-    : [...number, [m.doc.dueLabel, m.due], ["PO / reference", m.reference]];
+  if (m.receipt) return [...number, ["Paid by", m.receipt.method], [m.receipt.referenceLabel, m.reference]];
+  if (m.quote) return [...number, [m.doc.dueLabel, m.due], [m.quote.referenceLabel, m.reference]];
+  return [...number, [m.doc.dueLabel, m.due], ["PO / reference", m.reference]];
 }
 
-/** Totals in the Word file. The last value marks the line that stands out. */
-export function wordTotals(m: TemplateModel, currency: string): [string, string, boolean][] {
-  const rows: [string, string, boolean][] = [["Subtotal", templateMoney(m.subtotal, currency), false]];
+/**
+ * Totals in the Word file: label, value, whether the line stands out, and
+ * whether the value is a placeholder.
+ */
+export type TotalRow = [string, string, boolean, boolean?];
+
+export function wordTotals(m: TemplateModel, currency: string): TotalRow[] {
+  const rows: TotalRow[] = [["Subtotal", templateMoney(m.subtotal, currency), false]];
   if (m.taxName) rows.push([`${m.taxName} (${rateText(m.taxRate)})`, templateMoney(m.tax, currency), false]);
+  if (m.quote) {
+    const q = m.quote;
+    rows.push([`${q.totalLabel} (${currency})`, templateMoney(m.total, currency), true]);
+    if (!q.depositRate) return [...rows, ["Deposit on acceptance", "[If any]", false, true]];
+    return [
+      ...rows,
+      [`Deposit on acceptance (${rateText(q.depositRate)})`, templateMoney(q.deposit, currency), false],
+      ["Balance on completion", templateMoney(q.balance, currency), false],
+    ];
+  }
   if (!m.receipt) return [...rows, [`Total due (${currency})`, templateMoney(m.total, currency), true]];
   return [
     ...rows,
@@ -581,7 +671,7 @@ export async function buildWordTemplate(o: TemplateOptions): Promise<Blob> {
   const labelW = W - spacer - valueW;
   const totals = table(
     [spacer, labelW, valueW],
-    totalRows.map(([k, v, strong]) => {
+    totalRows.map(([k, v, strong, ph]) => {
       const c: CellOpts = strong
         ? {
             fill: modern ? soft : undefined,
@@ -594,15 +684,41 @@ export async function buildWordTemplate(o: TemplateOptions): Promise<Blob> {
         children: [
           cell(spacer, [para("")]),
           cell(labelW, [para(k, t)], c),
-          cell(valueW, [para(v, { ...t, color: INK, align: R })], c),
+          cell(valueW, [para(v, { ...t, color: ph ? GREY : INK, align: R })], c),
         ],
       });
     }),
   );
 
-  // Below the totals: how to pay, or the proof that it was paid.
+  // Below the totals: how to pay, the proof that it was paid, or how to accept the price.
   const footer: (InstanceType<typeof D.Paragraph> | InstanceType<typeof D.Table>)[] = [];
-  if (m.receipt) {
+  let closing: (InstanceType<typeof D.Paragraph> | InstanceType<typeof D.Table>)[] = [];
+  if (m.quote) {
+    footer.push(label("Terms", true));
+    const nameW = Math.round(W * 0.4);
+    const dateW = Math.round(W * 0.22);
+    const gapW = Math.round(W * 0.04);
+    const signW = W - nameW - dateW - gapW * 2;
+    const signLine = { ...noBorders, bottom: line(INK) };
+    const widths = [nameW, gapW, signW, gapW, dateW];
+    closing = [
+      gap(320),
+      label("Acceptance", true),
+      para(m.quote.accept, { inset: true }),
+      gap(200),
+      table(widths, [
+        new D.TableRow({
+          cantSplit: true,
+          children: ["Accepted by (name)", "", "Signature", "", "Date"].map((t, i) => cell(widths[i], [t ? label(t) : para("")])),
+        }),
+        new D.TableRow({
+          cantSplit: true,
+          height: { value: 560, rule: D.HeightRule.ATLEAST },
+          children: widths.map((w, i) => cell(w, [para("")], { borders: i % 2 ? noBorders : signLine })),
+        }),
+      ]),
+    ];
+  } else if (m.receipt) {
     const nameW = Math.round(W * 0.46);
     const gapW = Math.round(W * 0.08);
     const signLine = { ...noBorders, bottom: line(INK) };
@@ -660,6 +776,7 @@ export async function buildWordTemplate(o: TemplateOptions): Promise<Blob> {
           gap(360),
           ...footer,
           para(m.terms, { color: GREY, inset: true }),
+          ...closing,
         ],
       },
     ],
@@ -713,6 +830,27 @@ export const RECEIPT_CELLS = {
   received: `D${R_LAST + 6}`,
   balance: `D${R_LAST + 7}`,
 } as const;
+/** The same for the Excel quotation. */
+const Q_LAST = FIRST + TEMPLATE_DOCS.quotation.excelRows - 1;
+export const QUOTE_CELLS = {
+  date: "D4",
+  validDays: "D5",
+  validUntil: "D6",
+  reference: "D7",
+  firstItem: FIRST,
+  lastItem: Q_LAST,
+  subtotal: `D${Q_LAST + 1}`,
+  discountRate: `C${Q_LAST + 2}`,
+  discount: `D${Q_LAST + 2}`,
+  taxRate: `C${Q_LAST + 3}`,
+  tax: `D${Q_LAST + 3}`,
+  total: `D${Q_LAST + 4}`,
+  depositRate: `C${Q_LAST + 5}`,
+  deposit: `D${Q_LAST + 5}`,
+  balance: `D${Q_LAST + 6}`,
+} as const;
+/** Choices in the Status column of the quote log. */
+export const QUOTE_STATUSES = ["Sent", "Accepted", "Declined"];
 const LOG_ROWS = 100;
 /** Suggestions in the "Paid by" list. Anything else can be typed too. */
 const paidByList = (currency: string) =>
@@ -725,9 +863,11 @@ export async function buildExcelTemplate(o: TemplateOptions): Promise<Blob> {
   const ExcelJS = (imported as { default?: typeof import("exceljs") }).default ?? imported;
   const m = buildTemplateModel(o);
   const rec = m.receipt;
+  const quo = m.quote;
   const C = EXCEL_CELLS;
   const RC = RECEIPT_CELLS;
-  const last = rec ? RC.lastItem : LAST;
+  const QC = QUOTE_CELLS;
+  const last = rec ? RC.lastItem : quo ? QC.lastItem : LAST;
   const font = STYLE_FONTS[o.style];
   const modern = o.style === "modern";
   const classic = o.style === "classic";
@@ -743,7 +883,8 @@ export async function buildExcelTemplate(o: TemplateOptions): Promise<Blob> {
   wb.calcProperties.fullCalcOnLoad = true;
 
   const paperSize = o.paper === "letter" ? 1 : 9;
-  const ws = wb.addWorksheet(m.doc.titles[0], {
+  // A quote sheet is named after the title chosen, so the How to use steps match it.
+  const ws = wb.addWorksheet(quo ? m.title : m.doc.titles[0], {
     views: [{ showGridLines: false }],
     pageSetup: {
       paperSize: paperSize as 9,
@@ -804,6 +945,10 @@ export async function buildExcelTemplate(o: TemplateOptions): Promise<Blob> {
       formula: `IF(${RC.received}<=0,"",IF(${left}<0,"Overpaid",IF(${left}=0,"Paid in full","Part payment")))`,
       result: paid,
     });
+  } else if (quo) {
+    meta(5, "Valid for (days)", m.doc.termsDays, "0");
+    meta(6, m.doc.dueLabel, { formula: `${QC.date}+${QC.validDays}`, result: day(addDaysISO(o.today, m.doc.termsDays)) }, "dd mmm yyyy");
+    meta(7, quo.referenceLabel, o.example ? m.reference.text : "");
   } else {
     meta(5, "Terms (days)", m.doc.termsDays, "0");
     meta(6, m.doc.dueLabel, { formula: `${C.date}+${C.terms}`, result: day(addDaysISO(o.today, m.doc.termsDays)) }, "dd mmm yyyy");
@@ -856,7 +1001,7 @@ export async function buildExcelTemplate(o: TemplateOptions): Promise<Blob> {
       }
   };
   const f = (formula: string, result: number) => ({ formula, result });
-  const T = rec ? RC : C;
+  const T = rec ? RC : quo ? QC : C;
   total(T.subtotal, "Subtotal", f(`SUM(D${FIRST}:D${last})`, m.subtotal));
   total(T.discount, "Discount", f(`-ROUND(${T.subtotal}*${T.discountRate},${digits})`, 0));
   // Rupee grouping uses up the format's sections, so state the minus sign here.
@@ -875,6 +1020,12 @@ export async function buildExcelTemplate(o: TemplateOptions): Promise<Blob> {
       true,
     );
     total(RC.balance, "Balance still due", f(`MAX(0,ROUND(${RC.total}-${RC.paidBefore}-${RC.received},${digits}))`, rec.balance));
+  } else if (quo) {
+    total(QC.total, `${quo.totalLabel} (${o.currency})`, f(`SUM(${QC.subtotal},${QC.discount},${QC.tax})`, m.total), true);
+    // Short label: the percentage sits in column C right next to it.
+    total(QC.deposit, "Deposit", f(`ROUND(${QC.total}*${QC.depositRate},${digits})`, quo.deposit));
+    put(QC.depositRate, quo.depositRate / 100, { right: true, fmt: "0.##%" });
+    total(QC.balance, "Balance on completion", f(`${QC.total}-${QC.deposit}`, quo.balance));
   } else {
     total(C.shipping, "Shipping / other", 0);
     total(C.total, `Total (${o.currency})`, f(`SUM(${C.subtotal},${C.discount},${C.tax},${C.shipping})`, m.total), true);
@@ -882,7 +1033,7 @@ export async function buildExcelTemplate(o: TemplateOptions): Promise<Blob> {
     total(C.balance, "Balance due", f(`${C.total}-${C.paid}`, m.total), true);
   }
   // Percent cells must be 0-100%, so typing 20 instead of 20% is caught.
-  for (const ref of [T.discountRate, T.taxRate]) {
+  for (const ref of quo ? [QC.discountRate, QC.taxRate, QC.depositRate] : [T.discountRate, T.taxRate]) {
     ws.getCell(ref).numFmt = "0.0##%";
     ws.getCell(ref).dataValidation = {
       type: "decimal",
@@ -909,6 +1060,12 @@ export async function buildExcelTemplate(o: TemplateOptions): Promise<Blob> {
     ws.getCell(`A${row}`).border = { bottom: thin(INK) };
     row += 2;
     heading(`A${row++}`, "NOTE");
+  } else if (quo) {
+    heading(`A${row++}`, "HOW TO ACCEPT");
+    put(`A${row++}`, "Sign at the bottom and send a copy back,", { size: 10 });
+    put(`A${row++}`, `or reply in writing before the date in ${QC.validUntil}.`, { size: 10 });
+    row = Q_LAST + 9;
+    heading(`A${row++}`, "TERMS");
   } else {
     heading(`A${row++}`, "HOW TO PAY");
     for (const l of m.payment) put(`A${row++}`, l.text, { color: l.ph ? GREY : INK, size: 10 });
@@ -919,6 +1076,18 @@ export async function buildExcelTemplate(o: TemplateOptions): Promise<Blob> {
   put(`A${row}`, m.terms, { color: GREY, size: 10, wrap: true });
   ws.getCell(`A${row}`).alignment = { horizontal: "left", vertical: "top", wrapText: true, indent: 1 };
   ws.getRow(row).height = 34;
+  if (quo) {
+    // Signature lines: name in A, signature across B and C, date in D.
+    row += 2;
+    heading(`A${row}`, "ACCEPTED BY (NAME)");
+    ws.mergeCells(`B${row}:C${row}`);
+    heading(`B${row}`, "SIGNATURE");
+    heading(`D${row}`, "DATE");
+    row++;
+    ws.getRow(row).height = 32;
+    ws.mergeCells(`B${row}:C${row}`);
+    for (const col of "ABD") ws.getCell(`${col}${row}`).border = { bottom: thin(INK) };
+  }
   ws.pageSetup.printArea = `A1:D${row}`;
 
   // Log: what was billed and what is still owed, or what was received.
@@ -934,7 +1103,47 @@ export async function buildExcelTemplate(o: TemplateOptions): Promise<Blob> {
     return c;
   };
   const end = 4 + LOG_ROWS;
-  if (rec) {
+  if (quo) {
+    log.columns = [{ width: 14 }, { width: 14 }, { width: 30 }, { width: 14 }, { width: 16 }, { width: 13 }, { width: 14 }, { width: 18 }];
+    const sum = (ref: string, formula: string, fmt = money, result: number | string = 0) => {
+      plain(ref, { formula, result }, true, fmt).alignment = { horizontal: "left" };
+    };
+    plain("A1", "Add one row per quote. Set the status when the client answers. Follow-up fills in by itself.");
+    plain("A2", "Waiting for an answer", true);
+    // Quotes with no status yet count as sent, as in the Follow-up column.
+    const still = `D5:D${end},">="&TODAY()`;
+    sum("C2", `SUMIFS(E5:E${end},F5:F${end},"Sent",${still})+SUMIFS(E5:E${end},F5:F${end},"",A5:A${end},"<>",${still})`);
+    plain("D2", "Won", true).alignment = { horizontal: "right" };
+    sum("E2", `IFERROR(COUNTIF(F5:F${end},"Accepted")/(COUNTIF(F5:F${end},"Accepted")+COUNTIF(F5:F${end},"Declined")),"")`, "0%", "");
+    plain("A3", "Accepted, not yet invoiced", true);
+    sum("C3", `SUMIFS(E5:E${end},F5:F${end},"Accepted",G5:G${end},"")`);
+    ["Quote no.", "Date", "Client", "Valid until", "Amount", "Status", "Invoice no.", "Follow-up"].forEach((h, i) => {
+      const c = plain(`${"ABCDEFGH"[i]}4`, h, true);
+      c.font = { name: font, size: 11, bold: true, color: argb("#FFFFFF") };
+      c.fill = solid(o.accent);
+      c.alignment = i === 4 ? { horizontal: "right" } : i >= 5 ? { horizontal: "left", indent: 1 } : {};
+    });
+    for (let r = 5; r <= end; r++) {
+      plain(`B${r}`, null, false, "dd mmm yyyy");
+      plain(`D${r}`, null, false, "dd mmm yyyy");
+      plain(`E${r}`, null, false, money);
+      plain(`F${r}`, null).alignment = { horizontal: "left", indent: 1 };
+      log.getCell(`F${r}`).dataValidation = {
+        type: "list",
+        formulae: [`"${QUOTE_STATUSES.join(",")}"`],
+        allowBlank: true,
+        showErrorMessage: true,
+        errorTitle: "Status",
+        error: `Choose ${QUOTE_STATUSES.join(", ")}.`,
+      };
+      // A quote with no status yet counts as sent.
+      const waiting = `OR(F${r}="Sent",F${r}="")`;
+      plain(`H${r}`, {
+        formula: `IF(A${r}="","",IF(AND(${waiting},D${r}<>"",D${r}<TODAY()),"Expired",IF(AND(${waiting},D${r}<>"",D${r}-TODAY()<=3),"Ends soon, follow up",IF(AND(F${r}="Accepted",G${r}=""),"Make the invoice",""))))`,
+        result: "",
+      }).alignment = { horizontal: "left", indent: 1 };
+    }
+  } else if (rec) {
     log.columns = [{ width: 14 }, { width: 14 }, { width: 28 }, { width: 34 }, { width: 16 }, { width: 16 }];
     const sum = (ref: string, formula: string) => {
       plain(ref, { formula, result: 0 }, true, money).alignment = { horizontal: "left" };
@@ -980,7 +1189,20 @@ export async function buildExcelTemplate(o: TemplateOptions): Promise<Blob> {
 
   const help = wb.addWorksheet("How to use", { views: [{ showGridLines: false }] });
   help.columns = [{ width: 100 }];
-  const steps = rec
+  const steps = quo
+    ? [
+        "How to use this template",
+        `1. On the ${m.title} sheet, replace the grey text with your business details, then save the file. That is your master copy.`,
+        `2. For each quote, right-click the ${m.title} tab, choose Move or Copy and tick Create a copy. Change the number, date and client.`,
+        "3. Describe the work on each line, with a quantity and unit price. The amounts and totals calculate by themselves. Leave the quantity empty to count it as 1.",
+        `4. ${QC.validUntil} shows how long the price stands: the date in ${QC.date} plus the days in ${QC.validDays}.`,
+        `5. Set the tax rate in ${QC.taxRate}, any discount in ${QC.discountRate} and any deposit in ${QC.depositRate}, as percentages. Leave them at 0% if you do not need them.`,
+        `6. Need more than ${QC.lastItem - QC.firstItem + 1} lines? Insert rows above the last line, then copy the Amount formula down.`,
+        "7. Send a PDF, not the spreadsheet. With the sheet open, choose File, then Save As or Export, then PDF.",
+        "8. Record each quote on the Quote log sheet. When the client answers, set the status to Accepted or Declined, and add the invoice number once you have billed it.",
+        "Free template from https://toolmint.tools. You can delete this sheet.",
+      ]
+    : rec
     ? [
         "How to use this template",
         "1. On the Receipt sheet, replace the grey text with your business details, then save the file. That is your master copy.",
@@ -1024,6 +1246,7 @@ export function buildTemplateFile(format: TemplateFormat, o: TemplateOptions): P
 export function templateFileName(format: TemplateFormat, o: TemplateOptions): string {
   const doc = TEMPLATE_DOCS[o.kind];
   // "rent-receipt-template", so four kinds of receipt do not overwrite each other.
-  const name = doc.receipts ? `${o.title.toLowerCase().replace(/ /g, "-")}-template` : doc.fileName;
+  // Quotes too: an estimate file should be called an estimate.
+  const name = doc.kind !== "invoice" ? `${o.title.toLowerCase().replace(/ /g, "-")}-template` : doc.fileName;
   return `${name}-${o.style}.${format === "word" ? "docx" : "xlsx"}`;
 }

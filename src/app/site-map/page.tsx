@@ -14,9 +14,15 @@ const coreLinks = [
   { label: "Invoice Template for Excel", href: "/templates/invoice-template-excel" },
   { label: "Receipt Template for Word", href: "/templates/receipt-template-word" },
   { label: "Receipt Template for Excel", href: "/templates/receipt-template-excel" },
+  { label: "Quotation Template for Word", href: "/templates/quotation-template-word" },
+  { label: "Quotation Template for Excel", href: "/templates/quotation-template-excel" },
   { label: "Generador de facturas (Español)", href: "/es/generador-de-facturas" },
   { label: "Generador de presupuestos y cotizaciones (Español)", href: "/es/generador-de-presupuestos" },
   { label: "Generador de recibos (Español)", href: "/es/generador-de-recibos" },
+  { label: "Plantilla de factura de reformas (Español)", href: "/es/plantillas-de-factura/reformas" },
+  { label: "Plantilla de factura para diseñador gráfico (Español)", href: "/es/plantillas-de-factura/disenador-grafico" },
+  { label: "Plantilla de factura de clases particulares (Español)", href: "/es/plantillas-de-factura/clases-particulares" },
+  { label: "Gerador de fatura (Português)", href: "/pt/gerador-de-fatura" },
   { label: "Gerador de orçamento (Português)", href: "/pt/gerador-de-orcamento" },
   { label: "Gerador de recibo (Português)", href: "/pt/gerador-de-recibo" },
   { label: "About", href: "/about" },
@@ -34,7 +40,7 @@ export default function SiteMapPage() {
   return (
     <main className="mx-auto min-h-screen w-full max-w-5xl px-6 py-12 text-foreground">
       <Link href="/" className="text-sm text-muted transition hover:text-foreground">
-        â† Back to home
+        ← Back to home
       </Link>
 
       <h1 className="font-display mt-4 text-4xl font-bold leading-[1.1] tracking-[-0.02em]">Sitemap</h1>

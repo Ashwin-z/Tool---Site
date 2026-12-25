@@ -48,9 +48,13 @@ export const OG_LOCALES: Record<Locale, string> = {
  * missing or half-English page.
  */
 export const TRANSLATIONS: Partial<Record<Locale, string>>[] = [
-  { en: "/tools/invoice-generator", es: "/es/generador-de-facturas" },
+  { en: "/tools/invoice-generator", es: "/es/generador-de-facturas", pt: "/pt/gerador-de-fatura" },
   { en: "/tools/receipt-generator", es: "/es/generador-de-recibos", pt: "/pt/gerador-de-recibo" },
   { en: "/tools/quotation-generator", es: "/es/generador-de-presupuestos", pt: "/pt/gerador-de-orcamento" },
+  // Invoice templates by profession (src/lib/es-invoice-templates.ts).
+  { en: "/invoice-templates/contractor", es: "/es/plantillas-de-factura/reformas" },
+  { en: "/invoice-templates/graphic-designer", es: "/es/plantillas-de-factura/disenador-grafico" },
+  { en: "/invoice-templates/tutor", es: "/es/plantillas-de-factura/clases-particulares" },
 ];
 
 /** Language of a URL path, from its first segment. */

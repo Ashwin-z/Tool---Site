@@ -30,7 +30,7 @@ export function localizedDocMetadata(page: LocalizedDocPage, locale: Locale): Me
 }
 
 /** Only what the generator needs, so page copy isn't sent to the browser twice. */
-function toolConfig(page: LocalizedDocPage): DocToolConfig {
+export function toolConfig(page: LocalizedDocPage): DocToolConfig {
   /* eslint-disable @typescript-eslint/no-unused-vars */
   const {
     name: _name,

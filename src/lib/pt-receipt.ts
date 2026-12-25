@@ -213,6 +213,6 @@ export const PT_RECEIPT: LocalizedDocPage = {
   relatedTitle: "Outros documentos",
   related: [
     { href: "/pt/gerador-de-orcamento", name: "Gerador de orçamento", desc: "Envie o preço e o prazo ao cliente antes de começar." },
-    { href: "/tools/invoice-generator", name: "Fatura ou invoice (em inglês)", desc: "Para cobrar clientes no exterior. Não é nota fiscal." },
+    { href: "/pt/gerador-de-fatura", name: "Gerador de fatura", desc: "Cobre antes de receber, com vencimento e Pix. Não é nota fiscal." },
   ],
 };

@@ -71,12 +71,16 @@ traffic would earn ~nothing from ads, and Yandex (not Google) dominates search t
 - [x] (18 Dec: all three Spanish pages are in the live sitemap) Submit: add new URLs to sitemap (automatic since 15 Dec, from `TRANSLATIONS`); IndexNow ping runs on deploy.
 
 ### Weeks 3–4 (28 Dec–10 Jan): Portuguese (BR)
-- [ ] `/pt/gerador-de-recibo`, `/pt/gerador-de-fatura` (Brazil uses "nota fiscal" for official tax invoices — explain clearly this is not an NF-e), `/pt/gerador-de-orcamento`. Default BRL.
+- [x] (22 Dec: all three live; only the February re-check below is still open) `/pt/gerador-de-recibo`, `/pt/gerador-de-fatura` (Brazil uses "nota fiscal" for official tax invoices — explain clearly this is not an NF-e), `/pt/gerador-de-orcamento`. Default BRL.
       - [x] `/pt/gerador-de-recibo` (19 Dec). Shared Portuguese text is in `src/lib/pt-docs.ts`; hreflang is `pt`, html lang is `pt-BR`.
       - [x] `/pt/gerador-de-orcamento` (20 Dec). Also covers "proposta comercial" (a button changes the printed title), so do not add a separate page for it. Links to the receipt with "Fazer o recibo".
-      - [ ] `/pt/gerador-de-fatura`. When it is live, offer it from the quote as well (`conversions` in `src/lib/pt-quote.ts`) and replace the English invoice link on both Portuguese pages.
-      - [ ] February 2027: re-check the 2027 rules on the receipt page (MEI and DASN-Simei, CNPJ for individuals, rent) and remove the wording about 2026. Also re-check the tax FAQ on the quote page.
-- [ ] Spanish: 3 translated profession templates (only professions with real demand).
+      - [x] `/pt/gerador-de-fatura` (22 Dec). Five buttons (services, credit sale, monthly statement, recurring fee, foreign client); the PDF says it does not replace the nota fiscal. The quote offers "Passar para fatura", and the invoice offers "Fazer o recibo". Text in `src/lib/pt-invoice.ts`.
+      - [ ] (Not before 1 Feb 2027; skip it until then.) February 2027: re-check the 2027 rules on the receipt page (MEI and DASN-Simei, CNPJ for individuals, rent) and remove the wording about 2026. Also re-check the tax FAQ on the quote page and the CNPJ answer and 2027 paragraph on the invoice page.
+- [x] (23 Dec) Spanish: 3 translated profession templates (only professions with real demand).
+      `/es/plantillas-de-factura/reformas`, `/disenador-grafico`, `/clases-particulares`, each with hreflang to the English
+      contractor, graphic-designer and tutor templates. Text and tax notes in `src/lib/es-invoice-templates.ts`; the page is
+      `src/app/es/plantillas-de-factura/[slug]/page.tsx`. There is no hub at `/es/plantillas-de-factura` yet: add one only
+      together with more templates (likely next: fotógrafo, traductor, fontanero), and never copy an entry to make a new trade.
 
 ### Weeks 5–6 (11–24 Jan): Indonesian + German
 - [ ] `/id/buat-invoice`, `/id/kwitansi-online` (kwitansi layout: "Telah terima dari", "Uang sejumlah", terbilang in Indonesian words). Default IDR, PPN.
@@ -110,9 +114,11 @@ Keep `/llms.txt` updated whenever new sections or languages ship.
       - [x] Receipt, Word and Excel (21 Dec: `/templates/receipt-template-word`, `/templates/receipt-template-excel`).
             Covers payment, cash, rent and deposit receipts with a button, so do not add separate pages for those types
             unless Search Console shows demand (rent receipt is the most likely one).
-      - [ ] Quotation, Word and Excel: add the document type to `TEMPLATE_DOCS` and pages to `TEMPLATE_PAGES`. It needs a valid-until
-            date, a space for approval instead of bank details, and its own log (sent, accepted, declined). Then link both from the
-            quotation and estimate generators and consider a real `/templates` hub page (it redirects to `/invoice-templates` now).
+      - [x] Quotation, Word and Excel (25 Dec: `/templates/quotation-template-word`, `/templates/quotation-template-excel`).
+            Titles Quotation, Quote and Estimate (the estimate changes the terms and the total label), so do not add separate
+            quote or estimate template pages. Valid-until date, deposit, acceptance block, Quote log with follow-up flags.
+      - [ ] A real `/templates` hub page (it redirects to `/invoice-templates` now): list the six files with a short comparison.
+            Only worth doing together with the next template (likely the India GST one, or Spanish files).
       - [ ] Excel GST invoice for India (HSN/SAC column, CGST and SGST or IGST): a separate, specific page, after checking the rules.
 - [ ] **Embeddable widget for backlinks.** A small "free invoice/GST/late-fee calculator" embed
       (iframe snippet with a credit link) that bloggers and accountants can paste into their sites.
@@ -145,7 +151,9 @@ Keep `/llms.txt` updated whenever new sections or languages ship.
 
 ## Owner actions (the daily task can't do these)
 - [ ] **AdSense ad units:** check the site is approved in AdSense, create 2 Display units, put slot ids into `.env.production` on the server (`NEXT_PUBLIC_AD_SLOT_DOC`, `NEXT_PUBLIC_AD_SLOT_CONTENT`). Without these, no ad money at all.
-- [ ] **Auto-push from your PC:** run `scripts\windows\install-daily-push.bat` once.
-- [ ] **Auto-deploy on the server:** see the header of `scripts/server-autodeploy.sh` (one cron line).
+- [x] (22 Dec: the 18:00 push on 21 Dec reached GitHub) **Auto-push from your PC:** run `scripts\windows\install-daily-push.bat` once.
+- [ ] (23 Dec) **Run `scripts\windows\install-daily-push.bat` once more.** The new version also pushes after a missed 18:00
+      (PC asleep or off) and on battery. The pushes of 22 and 23 Dec did not happen.
+- [x] (22 Dec: the live sitemap updated about 40 minutes after the 21 Dec push) **Auto-deploy on the server:** see the header of `scripts/server-autodeploy.sh` (one cron line).
 - [ ] **Fiverr gig** for custom calculators (draft in `RELAUNCH-PLAN.md`) — fastest real money.
 - [ ] Optional: once a week, export Search Console → Performance (last 28 days) and drop the CSV/zip into `docs/gsc/`. The daily task will use it.

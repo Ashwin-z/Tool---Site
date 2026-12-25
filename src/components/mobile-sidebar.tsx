@@ -96,6 +96,8 @@ const categories: Category[] = [
       { name: "Excel Invoice Template", desc: "Totals calculate themselves", href: "/templates/invoice-template-excel", badge: "New" },
       { name: "Word Receipt Template", desc: "Payment, cash, rent, deposit", href: "/templates/receipt-template-word", badge: "New" },
       { name: "Excel Receipt Template", desc: "Works out the balance due", href: "/templates/receipt-template-excel", badge: "New" },
+      { name: "Word Quotation Template", desc: "Quote or estimate, client signs", href: "/templates/quotation-template-word", badge: "New" },
+      { name: "Excel Quotation Template", desc: "Deposit and quote log", href: "/templates/quotation-template-excel", badge: "New" },
       { name: "Freelance Rate Calculator", desc: "What should I charge?", href: "/tools/freelance-rate-calculator", badge: "New" },
       { name: "Late Payment Fee Calculator", desc: "Interest on overdue invoices", href: "/tools/late-payment-fee-calculator", badge: "New" },
       { name: "Payment Due Date Calculator", desc: "Net 30, Net 60, 2/10", href: "/tools/payment-due-date-calculator", badge: "New" },

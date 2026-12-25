@@ -356,5 +356,8 @@ export const ES_INVOICE: LocalizedDocPage = {
     { href: "/es/generador-de-recibos", name: "Generador de recibos", desc: "Confirma que ya has cobrado." },
     { href: "/tools/proforma-invoice-generator", name: "Factura proforma (en inglés)", desc: "Pide un pago por adelantado." },
     { href: "/tools/credit-note-generator", name: "Nota de crédito (en inglés)", desc: "Devuelve un importe o corrige una factura." },
+    { href: "/es/plantillas-de-factura/reformas", name: "Plantilla de factura de reformas", desc: "Obra por fases, extras y cuándo aplicar el IVA del 10 %." },
+    { href: "/es/plantillas-de-factura/disenador-grafico", name: "Plantilla de factura para diseñador gráfico", desc: "Logotipo, rondas de cambios, cesión de derechos y retención." },
+    { href: "/es/plantillas-de-factura/clases-particulares", name: "Plantilla de factura de clases particulares", desc: "Clases por mes o por bono, exentas de IVA." },
   ],
 };

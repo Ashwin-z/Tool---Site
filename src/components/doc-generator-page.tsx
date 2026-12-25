@@ -137,6 +137,19 @@ export default function DocGeneratorPage({ slug }: { slug: string }) {
                   , which adds up the totals for you.
                 </p>
               )}
+              {(cfg.kind === "quote" || cfg.kind === "estimate") && (
+                <p className="mt-4 text-sm leading-7 text-muted">
+                  Prefer to edit a file yourself? Download the{" "}
+                  <Link href="/templates/quotation-template-word" className="font-medium text-[#6c63ff] hover:underline">
+                    quotation template for Word
+                  </Link>{" "}
+                  or the{" "}
+                  <Link href="/templates/quotation-template-excel" className="font-medium text-[#6c63ff] hover:underline">
+                    quotation template for Excel
+                  </Link>
+                  , which works out the deposit and keeps a log of the quotes you send. Both also come as an estimate.
+                </p>
+              )}
             </section>
           )}
 

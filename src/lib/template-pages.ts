@@ -1,6 +1,7 @@
 import {
   EXCEL_CELLS,
   EXCEL_ITEM_ROWS,
+  QUOTE_CELLS,
   RECEIPT_CELLS,
   TEMPLATE_DOCS,
   type TemplateDocKind,
@@ -40,6 +41,7 @@ export type TemplatePage = {
 
 const C = EXCEL_CELLS;
 const R = RECEIPT_CELLS;
+const Q = QUOTE_CELLS;
 
 const CHECK_SOURCES: Block = {
   type: "list",
@@ -564,6 +566,272 @@ export const TEMPLATE_PAGES: TemplatePage[] = [
       { href: "/tools/receipt-generator", name: "Receipt Generator", desc: "Fill in a form and download a PDF marked PAID." },
       { href: "/templates/invoice-template-excel", name: "Invoice Template for Excel", desc: "Ask for the payment and track who still owes you." },
       { href: "/tools/credit-note-generator", name: "Credit Note Generator", desc: "Record a refund or correct an invoice." },
+    ],
+  },
+  {
+    slug: "quotation-template-word",
+    kind: "quotation",
+    format: "word",
+    name: "Quotation Template for Word",
+    shortDesc: "Editable .docx for a quotation, quote or estimate, with a validity date, deposit and a place for the client to sign.",
+    metaTitle: "Free Quotation Template for Word (.docx)",
+    metaDescription:
+      "Free Word quotation template in three designs. Choose Quotation, Quote or Estimate, set your currency and tax, and download an editable .docx. No signup.",
+    h1: "Free Quotation Template for Word",
+    intro:
+      "Put your price in writing before you start the work. Pick a design, your currency and the title (Quotation, Quote or Estimate), then download a Word file with a valid-until date, room for a deposit and a place for the client to sign their acceptance.",
+    facts: "Free · No signup · No watermark · Word, Google Docs, Pages and LibreOffice",
+    sections: [
+      {
+        heading: "How to use the Word quotation template",
+        blocks: [
+          {
+            type: "steps",
+            items: [
+              "Choose the title, currency and paper size above, then download the file. If Word shows a yellow Protected View bar, click Enable Editing.",
+              "Replace the text in [brackets] with your business name and contact details. Save this version as your master copy.",
+              "For each quote, open the master and use Save As with the quote number and client in the file name, such as QUO-0014 Lopez.docx.",
+              "Describe the work line by line, with a quantity and price. Work out the amounts and the total yourself, because Word does not add them up.",
+              "Set the valid-until date, and the deposit if you ask for one. Change the terms at the bottom so they match how you work.",
+              "Choose File, Save As (or Export) and PDF, and send the PDF. Keep the Word file to turn into an invoice later.",
+            ],
+          },
+        ],
+      },
+      {
+        heading: "Quotation, quote or estimate?",
+        blocks: [
+          {
+            type: "p",
+            text: "Quotation and Quote mean the same thing and print the same wording; use the word your clients use. Estimate is different, so the template changes its terms and calls the total an estimated total.",
+          },
+          {
+            type: "table",
+            head: ["Title", "What it tells the client", "Use it when"],
+            rows: [
+              ["Quotation or Quote", "This is the price for the work described, as long as it is accepted before the valid-until date", "You know the scope well enough to commit to a price"],
+              ["Estimate", "This is your best guess, and the final bill may be higher or lower", "You cannot see the whole job yet, such as a repair you have not opened up"],
+            ],
+          },
+          {
+            type: "p",
+            text: "Consumer advice services draw the same line. Citizens Advice in the UK describes a quote as a promise to do the work at an agreed price and an estimate as the trader's best guess. New Zealand's Consumer Protection says a final bill should generally stay within 10 to 15% of an estimate. That is why the estimate version promises to ask the client before going more than 10% over. Change the figure if your work needs a different margin.",
+          },
+        ],
+      },
+      {
+        heading: "What to write so the quote does not cause arguments later",
+        blocks: [
+          {
+            type: "list",
+            items: [
+              "What is included, and what is not. “Paint walls and ceiling, two coats” is clearer than “Decorating”. If the client supplies anything, such as materials or access, say so.",
+              "How long the price stands. Thirty days is common. Use a shorter period if your material prices move quickly.",
+              "What happens with extra work. The default terms say that anything outside the scope will be quoted separately before it is done.",
+              "Deposit and payment stages, such as 25% on acceptance and the balance on completion. The deposit is part of the total, not added to it.",
+              "Whether the prices include tax. If you are registered for VAT, GST or sales tax, choose a tax line above so the client sees it separately.",
+              "When you can start and roughly how long it will take, if the client is comparing several quotes.",
+            ],
+          },
+        ],
+      },
+      {
+        heading: "Getting the client's acceptance",
+        blocks: [
+          {
+            type: "p",
+            text: "The acceptance block at the bottom has space for the client's name, signature and the date. A reply by email saying they accept also gives you a written record. In many countries an accepted quote is binding on both sides, even when it was accepted by phone, so a signed copy or an email is the best evidence of what was agreed. For large jobs, attach your full terms or a written contract as well.",
+          },
+          {
+            type: "p",
+            text: "When the work is done, make the invoice with the same lines and put the quote number in the reference, so the client can match the two. The invoice template for Word comes in the same three designs.",
+          },
+        ],
+      },
+      {
+        heading: "Word, Excel or an online generator?",
+        blocks: [
+          {
+            type: "table",
+            head: ["", "Word", "Excel", "Online generator"],
+            rows: [
+              ["Adds up totals and deposit", "No, you type them", "Yes", "Yes, without a deposit line"],
+              ["Long descriptions of the work", "Easiest", "Possible, in one cell per line", "Possible"],
+              ["Keeps a list of quotes sent", "No", "Yes, with follow-up reminders", "No"],
+              ["Turning it into an invoice", "Copy the lines by hand", "Copy the lines into the Excel invoice", "One button, while the page is open"],
+              ["Best for", "Detailed or one-off quotes", "Many quotes, or prices with quantities", "Getting one out quickly"],
+            ],
+          },
+        ],
+      },
+    ],
+    faqs: [
+      {
+        q: "Is this quotation template free?",
+        a: "Yes, for personal and business use. There is no signup and no watermark, and you can download as many versions as you like.",
+      },
+      {
+        q: "Is a quotation legally binding?",
+        a: "Once the client accepts it, a quote usually becomes part of the agreement between you, so both sides are held to the price and the work described. A price that was clearly a mistake, or a quote accepted after its valid-until date, may be treated differently. The rules depend on your country and on whether the client is a consumer or a business. This is general information, not legal advice.",
+      },
+      {
+        q: "How long should a quote be valid?",
+        a: "Most businesses use 14 to 30 days. The template starts at 30 days after the date of the quote. After that date you can confirm the same price or send a new quote.",
+      },
+      {
+        q: "Can I charge for writing a quote?",
+        a: "You can, but tell the client before you start, and say whether the fee comes off the final bill if they go ahead. Small jobs are usually quoted free.",
+      },
+      {
+        q: "What is the difference between a quotation and a proforma invoice?",
+        a: "A quotation offers a price and waits for the client to accept. A proforma invoice is sent after the sale is agreed, often so the buyer can arrange payment or an import licence before the real invoice. Use the proforma invoice generator for that.",
+      },
+    ],
+    related: [
+      { href: "/templates/quotation-template-excel", name: "Quotation Template for Excel", desc: "Adds up the total and deposit, and keeps a log of quotes." },
+      { href: "/tools/quotation-generator", name: "Quotation Generator", desc: "Fill in a form and download a finished PDF." },
+      { href: "/tools/estimate-generator", name: "Estimate Generator", desc: "Labour and materials on separate lines, as a PDF." },
+      { href: "/templates/invoice-template-word", name: "Invoice Template for Word", desc: "Bill the accepted quote in the same design." },
+    ],
+  },
+  {
+    slug: "quotation-template-excel",
+    kind: "quotation",
+    format: "excel",
+    name: "Quotation Template for Excel",
+    shortDesc: "An .xlsx that adds up the total, deposit and valid-until date, with a quote log that flags follow-ups.",
+    metaTitle: "Free Excel Quotation Template with Formulas",
+    metaDescription:
+      "Free Excel quotation template that adds up lines, discount, tax and deposit, and works out the valid-until date. Includes a quote log. No macros, no signup.",
+    h1: "Free Quotation Template for Excel",
+    intro:
+      "Type the work and the prices, and the sheet adds up the lines, discount, tax and total, works out the deposit and shows the date the price runs out. A second sheet lists every quote you send and tells you which ones to chase and which to invoice.",
+    facts: "Free · No signup · No macros · Excel, Google Sheets, Numbers and LibreOffice",
+    sections: [
+      {
+        heading: "How to use the Excel quotation template",
+        blocks: [
+          {
+            type: "steps",
+            items: [
+              "Choose the title, currency and tax above, then download the file. Click Enable Editing if Excel shows the Protected View bar.",
+              "Replace the grey text with your business details and save the file as your master copy.",
+              "For each quote, right-click the sheet tab, choose Move or Copy and tick Create a copy. Rename the new tab with the quote number.",
+              `Change the quote number, the date in ${Q.date} and the client. The valid-until date in ${Q.validUntil} is the date plus the number of days in ${Q.validDays}.`,
+              "Enter the work on each line with a quantity and unit price. If you leave the quantity empty, it counts as 1.",
+              `If you ask for a deposit, type the percentage in ${Q.depositRate}, such as 25%. The deposit and the balance on completion are worked out for you.`,
+              "Choose File, Save As (or Export) and PDF, and send the PDF. The quote is set to fit one page.",
+            ],
+          },
+        ],
+      },
+      {
+        heading: "What each formula does",
+        blocks: [
+          {
+            type: "p",
+            text: "These are the cells that calculate in a new file. There are no hidden sheets or macros, and the addresses move down if you add rows.",
+          },
+          {
+            type: "table",
+            head: ["Cell", "What it shows", "What you type"],
+            rows: [
+              [Q.validUntil, "The last day the price stands", `The number of days in ${Q.validDays}`],
+              [`D${Q.firstItem} to D${Q.lastItem}`, "Quantity × unit price, rounded to the cent", "Quantity in column B, price in column C"],
+              [Q.discount, "Discount on the subtotal", `The percentage in ${Q.discountRate}`],
+              [Q.tax, "Tax on the subtotal after discount", `The rate in ${Q.taxRate}`],
+              [Q.total, "The price the client is accepting", "Nothing"],
+              [Q.deposit, "Deposit due on acceptance, as part of the total", `The percentage in ${Q.depositRate}`],
+              [Q.balance, "What is left to pay on completion", "Nothing"],
+            ],
+          },
+          {
+            type: "p",
+            text: "The deposit is taken from the total including tax, so the deposit and the balance add up to exactly what the client accepted. When you bill it, send a deposit invoice first, then a final invoice that shows the deposit already paid.",
+          },
+        ],
+      },
+      {
+        heading: "Following up with the quote log",
+        blocks: [
+          {
+            type: "p",
+            text: "The Quote log sheet has one row per quote: number, date, client, valid-until date, amount, status and, once you have billed it, the invoice number. Pick Sent, Accepted or Declined in the Status column. The Follow-up column fills in by itself:",
+          },
+          {
+            type: "table",
+            head: ["Follow-up says", "When", "What to do"],
+            rows: [
+              ["Ends soon, follow up", "The quote is still waiting and runs out within 3 days", "Ask the client if they have questions before the price lapses"],
+              ["Expired", "The quote is still waiting and the valid-until date has passed", "Send a new quote, or confirm the old price in writing"],
+              ["Make the invoice", "The quote was accepted and has no invoice number yet", "Bill the deposit or the work, then type the invoice number"],
+            ],
+          },
+          {
+            type: "p",
+            text: "At the top, the log adds up the quotes still waiting for an answer and the accepted work you have not invoiced yet. Won shows the share of answered quotes that were accepted, which helps you see if your prices are too high or too low.",
+          },
+        ],
+      },
+      {
+        heading: `Adding more than ${TEMPLATE_DOCS.quotation.excelRows} lines`,
+        blocks: [
+          {
+            type: "p",
+            text: `Right-click the number of the last line's row (row ${Q.lastItem} in a new file) and choose Insert, then copy the Amount cell from the row above into the new row. The subtotal includes it, and the cells below move down by one. Lines start on row ${Q.firstItem}, as in the Excel invoice template, so you can copy them straight across when the quote is accepted.`,
+          },
+        ],
+      },
+      {
+        heading: "Using it in Google Sheets",
+        blocks: [
+          {
+            type: "p",
+            text: "In Google Sheets, choose File, Import, Upload and pick the downloaded file. The formulas use common functions such as SUM, ROUND, SUMIFS, COUNTIF and TODAY, which work the same way there. To send a quote, choose File, Download, PDF, and set Export to Current sheet so your log is not included.",
+          },
+        ],
+      },
+      {
+        heading: "Check before you send",
+        blocks: [
+          {
+            type: "list",
+            items: [
+              "Prices for consumers: show the total the client will actually pay, including any tax, so there is no surprise on the invoice.",
+              "Not registered for VAT, GST or sales tax? Leave the rate at 0%. Adding a tax you are not registered to charge causes problems for you and your client.",
+              "Quoting by the hour? A quote with hours and no limit works more like an estimate. Choose Estimate as the title, or add a line that caps the total.",
+            ],
+          },
+        ],
+      },
+    ],
+    faqs: [
+      {
+        q: "Does the quote number go up by itself?",
+        a: "No. A number that changed by itself could also change on quotes you have already sent. Type the number on each copy and note it in the Quote log so you never use it twice.",
+      },
+      {
+        q: "Is the deposit added to the total?",
+        a: "No. The deposit is part of the total, paid when the client accepts. The balance on completion is the total less the deposit, so the two always add up to the accepted price.",
+      },
+      {
+        q: "How do I turn an accepted quote into an invoice?",
+        a: `Download the Excel invoice template in the same design and copy the lines from rows ${Q.firstItem} to ${Q.lastItem} into the same rows of the invoice. Put the quote number in the PO / reference cell. If you took a deposit, type it in the invoice's Amount paid cell, and the balance due is worked out for you.`,
+      },
+      {
+        q: "What does Won mean on the quote log?",
+        a: "It is the number of accepted quotes divided by the number of quotes that got an answer, accepted or declined. Quotes still waiting are left out until the client answers.",
+      },
+      {
+        q: "Can I use it as an estimate instead?",
+        a: "Yes. Choose Estimate above. The title, the total label and the terms change to say that the final price may differ, and that you will ask the client before going more than 10% over.",
+      },
+    ],
+    related: [
+      { href: "/templates/quotation-template-word", name: "Quotation Template for Word", desc: "The same designs as an editable .docx." },
+      { href: "/tools/quotation-generator", name: "Quotation Generator", desc: "Fill in a form and download a finished PDF." },
+      { href: "/templates/invoice-template-excel", name: "Invoice Template for Excel", desc: "Bill the accepted quote with the same rows." },
+      { href: "/tools/estimate-generator", name: "Estimate Generator", desc: "Labour and materials on separate lines, as a PDF." },
     ],
   },
 ];

@@ -1,10 +1,12 @@
 import { blogPosts } from "@/lib/blog-posts";
 import { DOC_CONFIGS } from "@/lib/business-docs";
 import { ES_INVOICE, type LocalizedDocPage } from "@/lib/es-docs";
+import { ES_INVOICE_TEMPLATES, esTemplatePath } from "@/lib/es-invoice-templates";
 import { ES_QUOTE } from "@/lib/es-quote";
 import { ES_RECEIPT } from "@/lib/es-receipt";
 import { isBlogPostIndexable } from "@/lib/index-policy";
 import { INVOICE_TEMPLATES } from "@/lib/invoice-templates";
+import { PT_INVOICE } from "@/lib/pt-invoice";
 import { PT_QUOTE } from "@/lib/pt-quote";
 import { PT_RECEIPT } from "@/lib/pt-receipt";
 import { TEMPLATE_PAGES } from "@/lib/template-pages";
@@ -25,6 +27,7 @@ export function GET() {
   const templates = INVOICE_TEMPLATES.map(
     (t) => `- [${t.profession} invoice template](${BASE}/invoice-templates/${t.slug}): ${t.audience}. Opens the generator pre-filled.`,
   ).join("\n");
+  const esTemplates = ES_INVOICE_TEMPLATES.map((t) => `- [${t.h1}](${BASE}${esTemplatePath(t)}): ${t.metaDescription}`).join("\n");
   const files = TEMPLATE_PAGES.map((p) => `- [${p.name}](${BASE}/templates/${p.slug}): ${p.shortDesc}`).join("\n");
   const guides = blogPosts
     .filter((p) => p.category === "Invoicing")
@@ -52,10 +55,12 @@ ${docs}
 ## Document generators in Spanish (Español)
 Each has presets for Spain, Mexico, Colombia, Argentina, Chile and Peru (currency, tax, tax-number name). Receipts also print the amount in words in Spanish.
 ${translated([ES_INVOICE, ES_QUOTE, ES_RECEIPT])}
+Spanish invoice templates by profession (they open the Spanish invoice generator pre-filled and explain Spanish VAT and IRPF for that trade):
+${esTemplates}
 
 ## Document generators in Brazilian Portuguese (Português)
-The quote has versions for services, building work, repairs, products and projects (titled "Proposta comercial"), with a validity date and a space for approval, and can be copied into a receipt. The receipt has versions for simple payments, services, rent, sales and part payments. It writes the traditional "Recebi de… a quantia de…" declaration with the amount in words.
-${translated([PT_QUOTE, PT_RECEIPT])}
+The invoice ("fatura", a billing document that is clearly not a "nota fiscal") has versions for services, credit sales, monthly statements, recurring fees and foreign clients, with a due date and Pix details, and can be turned into a receipt. The quote has versions for services, building work, repairs, products and projects (titled "Proposta comercial"), with a validity date and a space for approval, and can be copied into an invoice or a receipt. The receipt has versions for simple payments, services, rent, sales and part payments. It writes the traditional "Recebi de… a quantia de…" declaration with the amount in words.
+${translated([PT_INVOICE, PT_QUOTE, PT_RECEIPT])}
 
 ## Downloadable templates (Word and Excel)
 Editable files generated in the browser with the chosen currency, tax line, paper size and design. No signup, no macros. Both open in Google Docs or Google Sheets.

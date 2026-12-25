@@ -10,6 +10,7 @@ import {
   EXCEL_CELLS,
   type Line,
   type PaperSize,
+  QUOTE_CELLS,
   RECEIPT_CELLS,
   STYLE_FONTS,
   TEMPLATE_DOCS,
@@ -100,6 +101,7 @@ function Preview({ format, options }: { format: TemplateFormat; options: Templat
   const grey = "#6b7280";
   const tone = (l: Line) => ({ color: l.ph ? grey : ink });
   const rec = m.receipt;
+  const quo = m.quote;
   // The spreadsheet leaves optional cells empty and calculates some of the others.
   const optional = (l: Line): Line => (l.ph ? { text: "" } : l);
   const excelDetails: [string, Line][] = [
@@ -110,6 +112,12 @@ function Preview({ format, options }: { format: TemplateFormat; options: Templat
           ["Paid by", rec.method.ph ? { text: "Choose from a list", ph: true } : rec.method],
           [rec.referenceLabel, optional(m.reference)],
           ["Status", rec.received ? { text: rec.balance > 0 ? "Part payment" : "Paid in full" } : { text: "Calculated", ph: true }],
+        ]
+      : quo
+      ? [
+          ["Valid for (days)", { text: String(m.doc.termsDays) }],
+          [m.doc.dueLabel, m.due.ph ? { text: "Calculated", ph: true } : m.due],
+          [quo.referenceLabel, optional(m.reference)],
         ]
       : [
           ["Terms (days)", { text: String(m.doc.termsDays) }],
@@ -126,7 +134,7 @@ function Preview({ format, options }: { format: TemplateFormat; options: Templat
       ? { background: "#efefef", border: `1px solid ${ink}` }
       : { borderTop: `2px solid ${ink}`, borderBottom: `2px solid ${ink}` };
 
-  const totals: { name: string; rate?: string; value: string; strong?: boolean }[] = excel
+  const totals: { name: string; rate?: string; value: string; strong?: boolean; ph?: boolean }[] = excel
     ? [
         { name: "Subtotal", value: money(m.subtotal) },
         { name: "Discount", rate: "0%", value: money(0) },
@@ -138,6 +146,12 @@ function Preview({ format, options }: { format: TemplateFormat; options: Templat
               { name: "Amount received", value: money(rec.received), strong: true },
               { name: "Balance still due", value: money(rec.balance) },
             ]
+          : quo
+          ? [
+              { name: `${quo.totalLabel} (${currency})`, value: money(m.total), strong: true },
+              { name: "Deposit", rate: rateText(quo.depositRate), value: money(quo.deposit) },
+              { name: "Balance on completion", value: money(quo.balance) },
+            ]
           : [
               { name: "Shipping / other", value: money(0) },
               { name: `Total (${currency})`, value: money(m.total), strong: true },
@@ -145,7 +159,7 @@ function Preview({ format, options }: { format: TemplateFormat; options: Templat
               { name: "Balance due", value: money(m.total), strong: true },
             ]),
       ]
-    : wordTotals(m, currency).map(([label, value, strong]) => ({ name: label, value, strong }));
+    : wordTotals(m, currency).map(([label, value, strong, ph]) => ({ name: label, value, strong, ph }));
 
   const [name, ...details] = m.from;
   const detailLines = (onBand: boolean) =>
@@ -243,13 +257,47 @@ function Preview({ format, options }: { format: TemplateFormat; options: Templat
           >
             <span style={{ color: t.strong ? ink : grey }}>{t.name}</span>
             <span>{t.rate}</span>
-            <span className="min-w-[5em] text-right">{t.value}</span>
+            <span className="min-w-[5em] text-right" style={t.ph ? { color: grey } : undefined}>
+              {t.value}
+            </span>
           </div>
         ))}
       </div>
 
       <div className="mt-4 px-2">
-        {rec ? (
+        {quo ? (
+          <>
+            {excel && (
+              <>
+                <div className="text-[9px] font-bold uppercase" style={{ color: accent }}>
+                  How to accept
+                </div>
+                <div>Sign at the bottom and send a copy back, or reply in writing before the date above.</div>
+              </>
+            )}
+            <div className={`${excel ? "mt-3 " : ""}text-[9px] font-bold uppercase`} style={{ color: accent }}>
+              Terms
+            </div>
+            <div style={{ color: grey }}>{m.terms}</div>
+            {!excel && (
+              <>
+                <div className="mt-3 text-[9px] font-bold uppercase" style={{ color: accent }}>
+                  Acceptance
+                </div>
+                <div>{quo.accept}</div>
+              </>
+            )}
+            <div className="mt-4 grid grid-cols-[4fr_4fr_3fr] gap-4">
+              {["Accepted by (name)", "Signature", "Date"].map((n) => (
+                <div key={n} className="flex h-10 flex-col justify-between pb-1" style={{ borderBottom: `1px solid ${ink}` }}>
+                  <div className="text-[9px] font-bold uppercase" style={{ color: accent }}>
+                    {n}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </>
+        ) : rec ? (
           <>
             <div className="text-[9px] font-bold uppercase" style={{ color: accent }}>
               Amount received, in words
@@ -281,10 +329,14 @@ function Preview({ format, options }: { format: TemplateFormat; options: Templat
             ))}
           </>
         )}
-        <div className="mt-3 text-[9px] font-bold uppercase" style={{ color: accent }}>
-          {rec ? "Note" : "Terms"}
-        </div>
-        <div style={{ color: grey }}>{m.terms}</div>
+        {!quo && (
+          <>
+            <div className="mt-3 text-[9px] font-bold uppercase" style={{ color: accent }}>
+              {rec ? "Note" : "Terms"}
+            </div>
+            <div style={{ color: grey }}>{m.terms}</div>
+          </>
+        )}
       </div>
     </div>
   );
@@ -360,7 +412,7 @@ export default function TemplateDownload({ slug, kind, format }: { slug: string;
 
   const app = format === "word" ? "Word" : "Excel";
   const ext = format === "word" ? ".docx" : ".xlsx";
-  const firstRow = kind === "receipt" ? RECEIPT_CELLS.firstItem : EXCEL_CELLS.firstItem;
+  const firstRow = kind === "receipt" ? RECEIPT_CELLS.firstItem : kind === "quotation" ? QUOTE_CELLS.firstItem : EXCEL_CELLS.firstItem;
   const taxOptions = taxName && !TAXES.includes(taxName) ? [taxName, ...TAXES] : TAXES;
 
   const download = async () => {
@@ -561,12 +613,14 @@ export default function TemplateDownload({ slug, kind, format }: { slug: string;
               {content === "example"
                 ? kind === "receipt"
                   ? "Replace the example names, lines and amounts with your own before you use it."
+                  : kind === "quotation"
+                  ? "Replace the example names, work and prices with your own before you send it."
                   : "Replace the example names, lines and bank details with your own before you send it."
                 : format === "excel"
                   ? `Type over the grey text, then add your lines from row ${firstRow}. The totals follow.`
                   : "Type over the text in [brackets]. If Word opens it in Protected View, click Enable Editing first."}{" "}
-              Just need one {kind} now?{" "}
-              <Link href={doc.generatorHref} className="underline" style={{ color: "var(--accent-light)" }}>
+              Just need one {kind === "quotation" ? title.toLowerCase() : kind} now?{" "}
+              <Link href={title === "Estimate" ? "/tools/estimate-generator" : doc.generatorHref} className="underline" style={{ color: "var(--accent-light)" }}>
                 Make the PDF online
               </Link>
               .
@@ -579,7 +633,7 @@ export default function TemplateDownload({ slug, kind, format }: { slug: string;
         <Preview format={format} options={options} />
         {format === "excel" && (
           <p className="mt-3 text-xs leading-5" style={mutedText}>
-            The file has {doc.excelRows} lines{doc.excelRows > 8 ? " (8 shown here)" : ""} plus {kind === "receipt" ? "a" : "an"} {doc.logName} sheet and a short
+            The file has {doc.excelRows} lines{doc.excelRows > 8 ? " (8 shown here)" : ""} plus {kind === "invoice" ? "an" : "a"} {doc.logName} sheet and a short
             How to use sheet.
           </p>
         )}

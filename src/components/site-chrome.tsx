@@ -34,6 +34,9 @@ const CHROME: Record<Exclude<Locale, "en">, ChromeText> = {
       { label: "Generador de facturas", href: "/es/generador-de-facturas" },
       { label: "Generador de presupuestos", href: "/es/generador-de-presupuestos" },
       { label: "Generador de recibos", href: "/es/generador-de-recibos" },
+      { label: "Factura de reformas", href: "/es/plantillas-de-factura/reformas" },
+      { label: "Factura de diseñador gráfico", href: "/es/plantillas-de-factura/disenador-grafico" },
+      { label: "Factura de clases particulares", href: "/es/plantillas-de-factura/clases-particulares" },
     ],
     siteTitle: "ToolMint (en inglés)",
     site: [
@@ -49,9 +52,10 @@ const CHROME: Record<Exclude<Locale, "en">, ChromeText> = {
     rights: "Todos los derechos reservados.",
   },
   pt: {
-    tagline: "Orçamentos e recibos em PDF grátis para autônomos e pequenos negócios. Sem cadastro e sem enviar seus dados.",
+    tagline: "Faturas, orçamentos e recibos em PDF grátis para autônomos e pequenos negócios. Sem cadastro e sem enviar seus dados.",
     docsTitle: "Documentos",
     docs: [
+      { label: "Gerador de fatura", href: "/pt/gerador-de-fatura" },
       { label: "Gerador de orçamento", href: "/pt/gerador-de-orcamento" },
       { label: "Gerador de recibo", href: "/pt/gerador-de-recibo" },
     ],

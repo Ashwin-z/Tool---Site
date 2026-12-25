@@ -31,7 +31,10 @@ export const PT_QUOTE_UI: DocUi = {
   termsPlaceholder: "Ex.: início em 12/01/2027, término em 16/01/2027, 30% de sinal e o restante na entrega",
   credit: "Feito com ToolMint.tools – orçamentos em PDF grátis",
   conversions: {
-    quote: [{ slug: "pt/gerador-de-recibo", href: "/pt/gerador-de-recibo", label: "Fazer o recibo" }],
+    quote: [
+      { slug: "pt/gerador-de-fatura", href: "/pt/gerador-de-fatura", label: "Passar para fatura" },
+      { slug: "pt/gerador-de-recibo", href: "/pt/gerador-de-recibo", label: "Fazer o recibo" },
+    ],
   },
   variantQuestion: "O que você vai orçar?",
   variants: [
@@ -222,6 +225,6 @@ export const PT_QUOTE: LocalizedDocPage = {
   relatedTitle: "Outros documentos",
   related: [
     { href: "/pt/gerador-de-recibo", name: "Gerador de recibo", desc: "Confirme o sinal ou o pagamento final, com o valor por extenso." },
-    { href: "/tools/invoice-generator", name: "Fatura ou invoice (em inglês)", desc: "Para cobrar clientes no exterior. Não é nota fiscal." },
+    { href: "/pt/gerador-de-fatura", name: "Gerador de fatura", desc: "Cobre o trabalho aprovado, com vencimento e Pix. Não é nota fiscal." },
   ],
 };

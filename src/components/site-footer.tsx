@@ -10,6 +10,8 @@ const footerColumns = [
       { label: "Receipt Generator", href: "/tools/receipt-generator" },
       { label: "Receipt Template (Word)", href: "/templates/receipt-template-word" },
       { label: "Receipt Template (Excel)", href: "/templates/receipt-template-excel" },
+      { label: "Quotation Template (Word)", href: "/templates/quotation-template-word" },
+      { label: "Quotation Template (Excel)", href: "/templates/quotation-template-excel" },
       { label: "Estimate Generator", href: "/tools/estimate-generator" },
       { label: "Tax Invoice (VAT/GST)", href: "/tools/tax-invoice-generator" },
       { label: "Purchase Order", href: "/tools/purchase-order-generator" },

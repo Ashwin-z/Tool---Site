@@ -3,7 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import AdSlot from "@/components/ad-slot";
 import BusinessDocGenerator from "@/components/business-doc-generator";
+import LanguageLinks from "@/components/language-links";
 import ToolBreadcrumbs from "@/components/tool-breadcrumbs";
+import { languageAlternates } from "@/lib/i18n";
 import { INVOICE_TEMPLATES, getInvoiceTemplate } from "@/lib/invoice-templates";
 import { clampDescription, withBrand } from "@/lib/seo";
 
@@ -26,7 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title,
     description,
-    alternates: { canonical: `/invoice-templates/${t.slug}` },
+    alternates: { canonical: `/invoice-templates/${t.slug}`, languages: languageAlternates(`/invoice-templates/${t.slug}`) },
     openGraph: { images: ["/opengraph-image"], title: withBrand(title), description, url: `/invoice-templates/${t.slug}` },
     twitter: { card: "summary_large_image" },
   };
@@ -62,6 +64,7 @@ export default async function InvoiceTemplatePage({ params }: Props) {
         <p className="mt-2 text-xs text-muted">
           For: {t.audience}. The example rates are placeholders — replace them with your own before downloading.
         </p>
+        <LanguageLinks path={`/invoice-templates/${t.slug}`} label="Also in:" className="mt-2" />
 
         <div className="mt-8">
           <BusinessDocGenerator slug="invoice-generator" initial={{ items: t.items, terms: t.terms, notes: t.notes }} />
