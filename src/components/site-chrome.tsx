@@ -72,6 +72,23 @@ const CHROME: Record<Exclude<Locale, "en">, ChromeText> = {
     toDark: "Mudar para o modo escuro",
     rights: "Todos os direitos reservados.",
   },
+  id: {
+    tagline: "Kwitansi dan invoice PDF gratis untuk freelancer dan usaha kecil. Tanpa daftar, data tidak dikirim ke internet.",
+    docsTitle: "Dokumen",
+    docs: [{ label: "Kwitansi online", href: "/id/kwitansi-online" }],
+    siteTitle: "ToolMint (bahasa Inggris)",
+    site: [
+      { label: "Tentang kami", href: "/about" },
+      { label: "Kontak", href: "/contact" },
+      { label: "Privasi", href: "/privacy" },
+      { label: "Cookie", href: "/cookie-policy" },
+      { label: "Ketentuan", href: "/terms" },
+    ],
+    languages: "Bahasa",
+    toLight: "Ganti ke mode terang",
+    toDark: "Ganti ke mode gelap",
+    rights: "Hak cipta dilindungi.",
+  },
 };
 
 function Logo({ size }: { size: number }) {
@@ -105,10 +122,14 @@ function LocalizedHeader({ text, pathname }: { text: ChromeText; pathname: strin
               href={l.href}
               hrefLang={l.locale}
               lang={l.locale}
-              className="rounded-full border px-3 py-2 text-xs font-semibold transition hover:opacity-80"
+              aria-label={l.name}
+              title={l.name}
+              className="rounded-full border px-2.5 py-2 text-xs font-semibold transition hover:opacity-80 sm:px-3"
               style={{ borderColor: "var(--border-strong)", color: "var(--muted)" }}
             >
-              {l.name}
+              {/* Short codes on phones: three full names do not fit next to the logo. */}
+              <span className="sm:hidden">{l.locale.toUpperCase()}</span>
+              <span className="hidden sm:inline">{l.name}</span>
             </Link>
           ))}
         </nav>

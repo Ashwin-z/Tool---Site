@@ -25,6 +25,7 @@ const coreLinks = [
   { label: "Gerador de fatura (Português)", href: "/pt/gerador-de-fatura" },
   { label: "Gerador de orçamento (Português)", href: "/pt/gerador-de-orcamento" },
   { label: "Gerador de recibo (Português)", href: "/pt/gerador-de-recibo" },
+  { label: "Kwitansi online (Bahasa Indonesia)", href: "/id/kwitansi-online" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
   { label: "Privacy Policy", href: "/privacy" },

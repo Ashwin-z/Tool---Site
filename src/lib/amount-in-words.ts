@@ -8,6 +8,10 @@
  * Spanish spelling follows the RAE (Ortografía, "Los numerales cardinales"):
  * "veintiún mil", "ciento un euros", "un millón de euros", "doscientas libras".
  *
+ * Indonesian ("terbilang") follows PUEBI: lower case inside the sentence,
+ * "seribu", "seratus", "sebelas", "satu juta", and cents after the currency
+ * without "dan": "lima ratus rupiah lima puluh sen".
+ *
  * Portuguese follows Brazilian usage (TJMG style notes, Dicio): no commas, no
  * "um mil", and "e" before the last class only when it is below 100 or a round
  * hundred: "mil e duzentos", but "mil duzentos e trinta".
@@ -201,9 +205,74 @@ function amountInWordsPt(value: number, currency: string): string {
   return parts.join(" e ");
 }
 
+/** Returns lower case: the kwitansi puts the words inside "Uang sejumlah …" (`DocUi.statement`). */
+const ID_CURRENCIES: Record<string, { name: string; cents?: string }> = {
+  // Rupiah amounts are written in whole rupiah, as on every kwitansi.
+  IDR: { name: "rupiah" },
+  USD: { name: "dolar Amerika Serikat", cents: "sen" },
+  SGD: { name: "dolar Singapura", cents: "sen" },
+  MYR: { name: "ringgit Malaysia", cents: "sen" },
+  AUD: { name: "dolar Australia", cents: "sen" },
+  EUR: { name: "euro", cents: "sen" },
+  GBP: { name: "pound sterling", cents: "pence" },
+  SAR: { name: "riyal Saudi", cents: "halala" },
+  JPY: { name: "yen" },
+  CNY: { name: "yuan", cents: "fen" },
+};
+
+const ID_SMALL = ["nol", "satu", "dua", "tiga", "empat", "lima", "enam", "tujuh", "delapan", "sembilan", "sepuluh", "sebelas"];
+
+/** 1–999: "seratus dua belas", "sembilan ratus sembilan puluh sembilan". */
+function idBelowThousand(n: number): string {
+  const parts: string[] = [];
+  const hundreds = Math.floor(n / 100);
+  const rest = n % 100;
+  if (hundreds === 1) parts.push("seratus");
+  else if (hundreds) parts.push(`${ID_SMALL[hundreds]} ratus`);
+  if (rest > 0 && rest < 12) parts.push(ID_SMALL[rest]);
+  else if (rest >= 12 && rest < 20) parts.push(`${ID_SMALL[rest - 10]} belas`);
+  else if (rest >= 20) parts.push(`${ID_SMALL[Math.floor(rest / 10)]} puluh${rest % 10 ? ` ${ID_SMALL[rest % 10]}` : ""}`);
+  return parts.join(" ");
+}
+
+/** A whole number up to 999 999 999 999 999 (999 triliun). */
+function idInteger(n: number): string {
+  if (n === 0) return "nol";
+  const scales: [number, string][] = [
+    [1e12, "triliun"],
+    [1e9, "miliar"],
+    [1e6, "juta"],
+    [1e3, "ribu"],
+  ];
+  const parts: string[] = [];
+  let rest = n;
+  for (const [size, word] of scales) {
+    const v = Math.floor(rest / size);
+    rest %= size;
+    if (!v) continue;
+    parts.push(size === 1e3 && v === 1 ? "seribu" : `${idBelowThousand(v)} ${word}`);
+  }
+  if (rest) parts.push(idBelowThousand(rest));
+  return parts.join(" ");
+}
+
+function amountInWordsId(value: number, currency: string): string {
+  const c = ID_CURRENCIES[currency];
+  if (!c) return "";
+  const totalCents = c.cents ? Math.round(value * 100) : Math.round(value) * 100;
+  const whole = Math.floor(totalCents / 100);
+  const cents = totalCents % 100;
+  if (totalCents <= 0 || whole >= 1e15) return "";
+  const parts: string[] = [];
+  if (whole) parts.push(`${idInteger(whole)} ${c.name}`);
+  if (cents && c.cents) parts.push(`${idInteger(cents)} ${c.cents}`);
+  return parts.join(" ");
+}
+
 const WRITERS: Partial<Record<Locale, (value: number, currency: string) => string>> = {
   es: amountInWordsEs,
   pt: amountInWordsPt,
+  id: amountInWordsId,
 };
 
 /** Empty when the language or currency isn't supported, or the amount is zero. */

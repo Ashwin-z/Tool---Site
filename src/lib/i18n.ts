@@ -14,7 +14,7 @@
 
 export const DEFAULT_LOCALE = "en";
 
-export const LOCALES = ["en", "es", "pt"] as const;
+export const LOCALES = ["en", "es", "pt", "id"] as const;
 export type Locale = (typeof LOCALES)[number];
 
 /** Language names in their own language, for the switcher. */
@@ -22,6 +22,7 @@ export const LOCALE_NAMES: Record<Locale, string> = {
   en: "English",
   es: "Español",
   pt: "Português",
+  id: "Bahasa Indonesia",
 };
 
 /**
@@ -33,6 +34,7 @@ export const LANG_TAGS: Record<Locale, string> = {
   en: "en",
   es: "es",
   pt: "pt-BR",
+  id: "id",
 };
 
 /** `og:locale` values. */
@@ -40,6 +42,7 @@ export const OG_LOCALES: Record<Locale, string> = {
   en: "en_US",
   es: "es_ES",
   pt: "pt_BR",
+  id: "id_ID",
 };
 
 /**
@@ -49,7 +52,12 @@ export const OG_LOCALES: Record<Locale, string> = {
  */
 export const TRANSLATIONS: Partial<Record<Locale, string>>[] = [
   { en: "/tools/invoice-generator", es: "/es/generador-de-facturas", pt: "/pt/gerador-de-fatura" },
-  { en: "/tools/receipt-generator", es: "/es/generador-de-recibos", pt: "/pt/gerador-de-recibo" },
+  {
+    en: "/tools/receipt-generator",
+    es: "/es/generador-de-recibos",
+    pt: "/pt/gerador-de-recibo",
+    id: "/id/kwitansi-online",
+  },
   { en: "/tools/quotation-generator", es: "/es/generador-de-presupuestos", pt: "/pt/gerador-de-orcamento" },
   // Invoice templates by profession (src/lib/es-invoice-templates.ts).
   { en: "/invoice-templates/contractor", es: "/es/plantillas-de-factura/reformas" },

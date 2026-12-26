@@ -163,6 +163,11 @@ export type DocUi = {
   taxIdKinds?: { length: number; label: string; company?: boolean }[];
   /** Removes the tax name and rate, where adding a tax on top would be wrong. */
   hideTax?: boolean;
+  /**
+   * Hint shown under the amounts when the amount received is above a stamp-duty
+   * threshold (Indonesia: Rp10.000 meterai above Rp5.000.000). Not printed.
+   */
+  stampDuty?: { currency: string; above: number; text: string };
   /** Next documents offered for each kind. Only list pages that exist in this language. */
   conversions?: Partial<Record<DocKind, Conversion[]>>;
 };

@@ -1,4 +1,11 @@
-# ToolMint growth plan — Dec 2026 to Mar 2027
+# ToolMint growth plan — Dec 2026 to May 2027
+
+**Goal (owner, 26 Dec 2026):** real Google impressions and clicks, and the first AdSense earnings, by the end of May 2027.
+The owner gave the daily task full control over what to build, within the quality rules below. Milestones to aim for
+(check against Search Console data when it is available):
+- End of January: every live page indexed; first impressions on the Spanish and Portuguese pages.
+- End of March: steady daily clicks; at least one page in the top 10 for a real query; AdSense approved with ad units live.
+- End of May: ad revenue every day; double down on the pages and languages that bring it.
 
 Written 2026-12-13. This is the plan the **daily scheduled task** follows. Each run
 picks the first unchecked item below, does one focused piece of it, ticks it off
@@ -84,6 +91,10 @@ traffic would earn ~nothing from ads, and Yandex (not Google) dominates search t
 
 ### Weeks 5–6 (11–24 Jan): Indonesian + German
 - [ ] `/id/buat-invoice`, `/id/kwitansi-online` (kwitansi layout: "Telah terima dari", "Uang sejumlah", terbilang in Indonesian words). Default IDR, PPN.
+      - [x] `/id/kwitansi-online` (26 Dec). Text in `src/lib/id-receipt.ts`, shared UI text in `src/lib/id-docs.ts`. Five buttons: Umum, Sewa / kos,
+            Jasa, Jual beli, DP / uang muka. Prints "Telah terima dari / Uang sejumlah (terbilang) / Untuk pembayaran", shows the Rp10.000 meterai hint
+            above Rp5.000.000, tax fields hidden. Covers "kuitansi" (KBBI spelling) in the FAQ, so no second page for that spelling.
+      - [ ] `/id/buat-invoice` (next Indonesian page). When it exists, add `conversions` (invoice to kwitansi) and swap the English related links on the kwitansi page.
 - [ ] `/de/rechnung-erstellen`, `/de/angebot-erstellen`, `/de/quittung-erstellen`. Default EUR, "MwSt./USt.", optional Kleinunternehmer §19 UStG note.
 
 ### Weeks 7–8 (25 Jan–7 Feb): French + review
@@ -135,6 +146,16 @@ Keep `/llms.txt` updated whenever new sections or languages ship.
       turned into an invoice days later.
 - [ ] **Speed:** check generator pages ship minimal JS; lazy-load the PDF library only on "Download".
 
+## New tools (added 26 Dec — the daily task may add tools here without asking)
+
+Rules: pick by evidence (real search demand, weak top 10, fits freelancers and small businesses), check the current
+top results with a web search first, build it complete (working tool, copy, FAQ, metadata, schema, internal links),
+and write one line here on why it was chosen. Never more than one new tool per run.
+- [ ] Number to words pages, one per language, reusing `src/lib/amount-in-words.ts`: Spanish "convertir números a letras / cantidad en letra",
+      Brazilian Portuguese "valor por extenso", Indonesian "terbilang" (after the kwitansi page). Why: daily searches for cheques, receipts
+      and contracts, many thin competitors, and the functions already exist and are tested (see docs/RESEARCH.md, 26 Dec). Check the top 10 first.
+- [ ] "Last checked" date on pages with tax or legal rules (freshness focus of the January 2027 core update).
+
 ## Distribution (owner actions — needs accounts, the daily task can't do these)
 - [x] **Bing Webmaster Tools** (13 Dec): sitemap was already in (145 URLs). Found 0 impressions and the
       invoice generator "Discovered but not crawled" — requested indexing for it and bulk-submitted 55 key URLs.
@@ -152,7 +173,7 @@ Keep `/llms.txt` updated whenever new sections or languages ship.
 ## Owner actions (the daily task can't do these)
 - [ ] **AdSense ad units:** check the site is approved in AdSense, create 2 Display units, put slot ids into `.env.production` on the server (`NEXT_PUBLIC_AD_SLOT_DOC`, `NEXT_PUBLIC_AD_SLOT_CONTENT`). Without these, no ad money at all.
 - [x] (22 Dec: the 18:00 push on 21 Dec reached GitHub) **Auto-push from your PC:** run `scripts\windows\install-daily-push.bat` once.
-- [ ] (23 Dec) **Run `scripts\windows\install-daily-push.bat` once more.** The new version also pushes after a missed 18:00
+- [x] (26 Dec: done by the owner; the 25 Dec work is pushed and live in the sitemap) (23 Dec) **Run `scripts\windows\install-daily-push.bat` once more.** The new version also pushes after a missed 18:00
       (PC asleep or off) and on battery. The pushes of 22 and 23 Dec did not happen.
 - [x] (22 Dec: the live sitemap updated about 40 minutes after the 21 Dec push) **Auto-deploy on the server:** see the header of `scripts/server-autodeploy.sh` (one cron line).
 - [ ] **Fiverr gig** for custom calculators (draft in `RELAUNCH-PLAN.md`) — fastest real money.

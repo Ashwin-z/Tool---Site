@@ -108,7 +108,7 @@ function receiptStatement(ui: DocUi, d: DocDraft, amount: number, words: string)
     amount: formatMoney(amount, d.currency, true, ui.locale),
     words,
     items: items ? fill(text.items, { items }) : "",
-  });
+  }).replace(/,(?=\n|$)/g, ""); // a payer with a tax number ends in a comma; drop it at a line end
 }
 
 const inputCls =
@@ -880,6 +880,11 @@ export default function BusinessDocGenerator({ slug, config, ui = EN_UI, initial
                   {ui.paidInFull}
                 </button>
               )}
+              {ui.stampDuty && draft.currency === ui.stampDuty.currency && received > ui.stampDuty.above && (
+                <p className="rounded-lg border px-3 py-2 text-xs leading-5 sm:col-span-3" role="note" style={{ borderColor: "var(--border-strong)", color: "var(--muted)" }}>
+                  {ui.stampDuty.text}
+                </p>
+              )}
               {cfg.showPayment && (
                 <Field label={ui.paymentMethod} className="sm:col-span-3">
                   <input
@@ -1162,7 +1167,7 @@ export default function BusinessDocGenerator({ slug, config, ui = EN_UI, initial
                 <div className="text-[9px] font-bold uppercase tracking-wider" style={{ color: draft.accent }}>
                   {ui.amountInWords}
                 </div>
-                <div className="text-slate-600">{words}</div>
+                <div className="whitespace-pre-line text-slate-600">{words}</div>
               </div>
             )}
             {draft.notes.trim() && (

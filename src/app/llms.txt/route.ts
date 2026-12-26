@@ -9,6 +9,7 @@ import { INVOICE_TEMPLATES } from "@/lib/invoice-templates";
 import { PT_INVOICE } from "@/lib/pt-invoice";
 import { PT_QUOTE } from "@/lib/pt-quote";
 import { PT_RECEIPT } from "@/lib/pt-receipt";
+import { ID_RECEIPT } from "@/lib/id-receipt";
 import { TEMPLATE_PAGES } from "@/lib/template-pages";
 
 /**
@@ -61,6 +62,10 @@ ${esTemplates}
 ## Document generators in Brazilian Portuguese (Português)
 The invoice ("fatura", a billing document that is clearly not a "nota fiscal") has versions for services, credit sales, monthly statements, recurring fees and foreign clients, with a due date and Pix details, and can be turned into a receipt. The quote has versions for services, building work, repairs, products and projects (titled "Proposta comercial"), with a validity date and a space for approval, and can be copied into an invoice or a receipt. The receipt has versions for simple payments, services, rent, sales and part payments. It writes the traditional "Recebi de… a quantia de…" declaration with the amount in words.
 ${translated([PT_INVOICE, PT_QUOTE, PT_RECEIPT])}
+
+## Document generators in Indonesian (Bahasa Indonesia)
+The receipt ("kwitansi") writes the traditional "Telah terima dari / Uang sejumlah / Untuk pembayaran" lines with the amount in Indonesian words (terbilang), in rupiah by default. Versions for general payments, rent (including "kos" rooms), services, sales and down payments. It reminds the user of the Rp10.000 stamp duty (bea meterai) on receipts above Rp5.000.000.
+${translated([ID_RECEIPT])}
 
 ## Downloadable templates (Word and Excel)
 Editable files generated in the browser with the chosen currency, tax line, paper size and design. No signup, no macros. Both open in Google Docs or Google Sheets.
