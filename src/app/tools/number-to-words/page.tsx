@@ -5,6 +5,8 @@ import ToolBreadcrumbs from "@/components/tool-breadcrumbs";
 import WebAppSchema from "@/components/web-app-schema";
 import ProcessingBadge from "@/components/processing-badge";
 import ToolAnalytics from "@/components/tool-analytics";
+import LanguageLinks from "@/components/language-links";
+import { languageAlternates } from "@/lib/i18n";
 
 export const metadata: Metadata = {
   title: "Number to Words Converter – Spell Out Any Number in English Free",
@@ -22,7 +24,7 @@ export const metadata: Metadata = {
     "indian numbering lakh crore",
     "number to words for legal documents",
   ],
-  alternates: { canonical: "/tools/number-to-words" },
+  alternates: { canonical: "/tools/number-to-words", languages: languageAlternates("/tools/number-to-words") },
   openGraph: {
     images: ["/opengraph-image"],
     title: "Number to Words Converter – Spell Out Any Number in English | ToolMint",
@@ -117,6 +119,7 @@ export default function NumberToWordsPage() {
           Indian numbering systems, ordinal numbers, and currency formatting for USD, EUR,
           GBP, INR, and JPY. Instant results, nothing uploaded, completely free.
         </p>
+        <LanguageLinks path="/tools/number-to-words" label="Also in:" className="mt-2" />
 
         <div className="mt-8">
           <NumberToWordsTool />

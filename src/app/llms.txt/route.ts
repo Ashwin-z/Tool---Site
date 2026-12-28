@@ -10,6 +10,7 @@ import { PT_INVOICE } from "@/lib/pt-invoice";
 import { PT_QUOTE } from "@/lib/pt-quote";
 import { PT_RECEIPT } from "@/lib/pt-receipt";
 import { ID_RECEIPT } from "@/lib/id-receipt";
+import { ID_TERBILANG } from "@/lib/id-terbilang";
 import { TEMPLATE_PAGES } from "@/lib/template-pages";
 
 /**
@@ -66,6 +67,7 @@ ${translated([PT_INVOICE, PT_QUOTE, PT_RECEIPT])}
 ## Document generators in Indonesian (Bahasa Indonesia)
 The receipt ("kwitansi") writes the traditional "Telah terima dari / Uang sejumlah / Untuk pembayaran" lines with the amount in Indonesian words (terbilang), in rupiah by default. Versions for general payments, rent (including "kos" rooms), services, sales and down payments. It reminds the user of the Rp10.000 stamp duty (bea meterai) on receipts above Rp5.000.000.
 ${translated([ID_RECEIPT])}
+- [${ID_TERBILANG.h1}](${BASE}${ID_TERBILANG.path}): ${ID_TERBILANG.metaDescription}
 
 ## Downloadable templates (Word and Excel)
 Editable files generated in the browser with the chosen currency, tax line, paper size and design. No signup, no macros. Both open in Google Docs or Google Sheets.

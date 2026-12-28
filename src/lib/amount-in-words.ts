@@ -206,7 +206,7 @@ function amountInWordsPt(value: number, currency: string): string {
 }
 
 /** Returns lower case: the kwitansi puts the words inside "Uang sejumlah …" (`DocUi.statement`). */
-const ID_CURRENCIES: Record<string, { name: string; cents?: string }> = {
+export const ID_CURRENCIES: Record<string, { name: string; cents?: string }> = {
   // Rupiah amounts are written in whole rupiah, as on every kwitansi.
   IDR: { name: "rupiah" },
   USD: { name: "dolar Amerika Serikat", cents: "sen" },
@@ -235,8 +235,8 @@ function idBelowThousand(n: number): string {
   return parts.join(" ");
 }
 
-/** A whole number up to 999 999 999 999 999 (999 triliun). */
-function idInteger(n: number): string {
+/** A whole number up to 999 999 999 999 999 (999 triliun). Also used by the terbilang page (`src/lib/terbilang.ts`). */
+export function idInteger(n: number): string {
   if (n === 0) return "nol";
   const scales: [number, string][] = [
     [1e12, "triliun"],

@@ -219,6 +219,7 @@ export const ID_RECEIPT: LocalizedDocPage = {
   faqTitle: "Pertanyaan yang sering diajukan",
   relatedTitle: "Dokumen lain",
   related: [
+    { href: "/id/terbilang", name: "Terbilang rupiah", desc: "Ubah angka menjadi huruf untuk cek, kontrak atau akta, juga banyak angka sekaligus dari Excel." },
     { href: "/templates/receipt-template-excel", name: "Template kwitansi Excel (bahasa Inggris)", desc: "File Excel yang menghitung sisa pembayaran, dengan buku catatan kwitansi." },
     { href: "/tools/invoice-generator", name: "Invoice generator (bahasa Inggris)", desc: "Untuk menagih klien di luar negeri, dalam bahasa Inggris dan mata uang asing." },
   ],

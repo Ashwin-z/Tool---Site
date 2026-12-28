@@ -75,7 +75,10 @@ const CHROME: Record<Exclude<Locale, "en">, ChromeText> = {
   id: {
     tagline: "Kwitansi dan invoice PDF gratis untuk freelancer dan usaha kecil. Tanpa daftar, data tidak dikirim ke internet.",
     docsTitle: "Dokumen",
-    docs: [{ label: "Kwitansi online", href: "/id/kwitansi-online" }],
+    docs: [
+      { label: "Kwitansi online", href: "/id/kwitansi-online" },
+      { label: "Terbilang rupiah", href: "/id/terbilang" },
+    ],
     siteTitle: "ToolMint (bahasa Inggris)",
     site: [
       { label: "Tentang kami", href: "/about" },

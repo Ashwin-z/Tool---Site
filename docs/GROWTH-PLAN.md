@@ -94,7 +94,9 @@ traffic would earn ~nothing from ads, and Yandex (not Google) dominates search t
       - [x] `/id/kwitansi-online` (26 Dec). Text in `src/lib/id-receipt.ts`, shared UI text in `src/lib/id-docs.ts`. Five buttons: Umum, Sewa / kos,
             Jasa, Jual beli, DP / uang muka. Prints "Telah terima dari / Uang sejumlah (terbilang) / Untuk pembayaran", shows the Rp10.000 meterai hint
             above Rp5.000.000, tax fields hidden. Covers "kuitansi" (KBBI spelling) in the FAQ, so no second page for that spelling.
-      - [ ] `/id/buat-invoice` (next Indonesian page). When it exists, add `conversions` (invoice to kwitansi) and swap the English related links on the kwitansi page.
+      - [x] `/id/terbilang` (27 Dec, from New tools): Indonesian number to words. Linked from the kwitansi page and the Indonesian footer.
+      - [ ] `/id/buat-invoice` (next Indonesian page). When it exists, add `conversions` (invoice to kwitansi), swap the English related links on the kwitansi
+            page, and link it from `/id/terbilang`.
 - [ ] `/de/rechnung-erstellen`, `/de/angebot-erstellen`, `/de/quittung-erstellen`. Default EUR, "MwSt./USt.", optional Kleinunternehmer §19 UStG note.
 
 ### Weeks 7–8 (25 Jan–7 Feb): French + review
@@ -140,7 +142,7 @@ Keep `/llms.txt` updated whenever new sections or languages ship.
 - [ ] **"How to write an invoice in <country>" guides** for the top countries of each locale
       (required fields, tax wording) — max 1 per day, genuinely accurate, linked to the generator.
 - [ ] **Number-to-words in each language** (cheques/receipts: "cantidad en letra", "valor por extenso",
-      "terbilang", "Betrag in Worten") — reuse in the receipt generators. (16 Dec: Spanish done in `src/lib/amount-in-words.ts`, printed on Spanish receipts; add one function per language there. A standalone Spanish number-to-words page is still open. 19 Dec: Brazilian Portuguese done in the same file, printed inside the declaration on the receipt; a standalone "valor por extenso" page is open.)
+      "terbilang", "Betrag in Worten") — reuse in the receipt generators. (27 Dec: standalone Indonesian page `/id/terbilang` live.) (16 Dec: Spanish done in `src/lib/amount-in-words.ts`, printed on Spanish receipts; add one function per language there. A standalone Spanish number-to-words page is still open. 19 Dec: Brazilian Portuguese done in the same file, printed inside the declaration on the receipt; a standalone "valor por extenso" page is open.)
 - [ ] **Keep the last documents on the device.** Quotes are not saved, so "copy to invoice" only works before the
       page is closed. Save the last few drafts in the browser (opt-in, all languages) so an accepted quote can be
       turned into an invoice days later.
@@ -154,7 +156,15 @@ and write one line here on why it was chosen. Never more than one new tool per r
 - [ ] Number to words pages, one per language, reusing `src/lib/amount-in-words.ts`: Spanish "convertir números a letras / cantidad en letra",
       Brazilian Portuguese "valor por extenso", Indonesian "terbilang" (after the kwitansi page). Why: daily searches for cheques, receipts
       and contracts, many thin competitors, and the functions already exist and are tested (see docs/RESEARCH.md, 26 Dec). Check the top 10 first.
+      - [x] Indonesian `/id/terbilang` (27 Dec). Top 10 for "terbilang online rupiah" was code libraries (GitHub, Packagist, npm) and one thin
+            calculator page. Rupiah with sen, plain numbers with koma, 9 other currencies, four letter cases, a # option, the "Rp2.950.000,00 (…)"
+            form for deeds and receipts, and a batch box for a whole Excel column (Excel has no TERBILANG function). Logic in `src/lib/terbilang.ts`,
+            copy in `src/lib/id-terbilang.ts`, tool `src/components/terbilang-tool.tsx`. hreflang group with `/tools/number-to-words`
+            (`TRANSLATIONS` in `i18n.ts`): add the Spanish and Portuguese pages to that same group.
+      - [ ] Spanish "números a letras" (`/es/numeros-a-letras` or similar, check the slug against searches) and Portuguese "valor por extenso".
+            Reuse `src/lib/terbilang.ts` as the pattern (parsing, case, batch box), with each language's own rules.
 - [ ] "Last checked" date on pages with tax or legal rules (freshness focus of the January 2027 core update).
+      (27 Dec: first one on `/id/terbilang`, "Diperiksa terakhir: Desember 2026". Still to do on the kwitansi, Spanish and Portuguese pages.)
 
 ## Distribution (owner actions — needs accounts, the daily task can't do these)
 - [x] **Bing Webmaster Tools** (13 Dec): sitemap was already in (145 URLs). Found 0 impressions and the
