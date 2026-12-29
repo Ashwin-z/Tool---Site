@@ -17,6 +17,9 @@ picks the first unchecked item below, does one focused piece of it, ticks it off
 - On ~28 Nov 2026 the site relaunched as a **free invoice / quote / receipt generator
   for freelancers & small businesses** (see `RELAUNCH-PLAN.md`). The Search Console
   chart covering Sep–Dec is almost entirely the *old* site. The relaunch is ~2 weeks old.
+- First real Search Console read on 29 Dec (`docs/gsc/2026-12-29.md`): 81 impressions in 28 days, almost all brand and old
+  blog queries; 70 pages indexed, 169 not. Most relaunch pages, including `/tools/invoice-generator`, have never been crawled.
+  Until that changes, getting pages crawled (indexing requests, links from indexed pages, backlinks) matters more than new pages.
 - Decision: **do not change niche again.** Switching topics every few months resets
   Google's understanding of the site. Business-document searches have buyer intent and
   higher ad rates than word counters. We build on this instead.
@@ -142,7 +145,7 @@ Keep `/llms.txt` updated whenever new sections or languages ship.
 - [ ] **"How to write an invoice in <country>" guides** for the top countries of each locale
       (required fields, tax wording) — max 1 per day, genuinely accurate, linked to the generator.
 - [ ] **Number-to-words in each language** (cheques/receipts: "cantidad en letra", "valor por extenso",
-      "terbilang", "Betrag in Worten") — reuse in the receipt generators. (27 Dec: standalone Indonesian page `/id/terbilang` live.) (16 Dec: Spanish done in `src/lib/amount-in-words.ts`, printed on Spanish receipts; add one function per language there. A standalone Spanish number-to-words page is still open. 19 Dec: Brazilian Portuguese done in the same file, printed inside the declaration on the receipt; a standalone "valor por extenso" page is open.)
+      "terbilang", "Betrag in Worten") — reuse in the receipt generators. (27 Dec: standalone Indonesian page `/id/terbilang` live.) (16 Dec: Spanish done in `src/lib/amount-in-words.ts`, printed on Spanish receipts; add one function per language there. Standalone Spanish page `/es/numeros-a-letras` live since the 28 Dec run. 19 Dec: Brazilian Portuguese done in the same file, printed inside the declaration on the receipt; a standalone "valor por extenso" page is open.)
 - [ ] **Keep the last documents on the device.** Quotes are not saved, so "copy to invoice" only works before the
       page is closed. Save the last few drafts in the browser (opt-in, all languages) so an accepted quote can be
       turned into an invoice days later.
@@ -161,10 +164,17 @@ and write one line here on why it was chosen. Never more than one new tool per r
             form for deeds and receipts, and a batch box for a whole Excel column (Excel has no TERBILANG function). Logic in `src/lib/terbilang.ts`,
             copy in `src/lib/id-terbilang.ts`, tool `src/components/terbilang-tool.tsx`. hreflang group with `/tools/number-to-words`
             (`TRANSLATIONS` in `i18n.ts`): add the Spanish and Portuguese pages to that same group.
-      - [ ] Spanish "números a letras" (`/es/numeros-a-letras` or similar, check the slug against searches) and Portuguese "valor por extenso".
-            Reuse `src/lib/terbilang.ts` as the pattern (parsing, case, batch box), with each language's own rules.
+      - [x] Spanish `/es/numeros-a-letras` (28 Dec run). Top results were code libraries, VBA forum threads, dCode and one Argentine calculator.
+            Mexican "PESOS 50/100 M.N." (default), euros with céntimos, 17 other currencies (with an option to drop the country: "pesos"),
+            Peru "con 50/100 soles", plain numbers with "coma" or "con", three letter cases, frames ( ), Son: and ***, a "cifra y letra" line,
+            and the batch box. Reads 1,250.50, 1.250,50 and 1 250 000,50. RAE rules, a country table, a legal section (LGTOC art. 16, Ley 19/1985
+            art. 7, Ley 24.452). Logic in `src/lib/numeros-a-letras.ts` (money words identical to the Spanish receipts), copy in
+            `src/lib/es-numeros-a-letras.ts`, tool `src/components/numeros-a-letras-tool.tsx`. In the number-to-words hreflang group.
+      - [ ] Portuguese "valor por extenso" (`/pt/valor-por-extenso`, check the slug against searches first). Same pattern; add it to the same
+            hreflang group in `TRANSLATIONS`. After that, consider an embeddable converter for backlinks (see RESEARCH.md, 29 Dec).
 - [ ] "Last checked" date on pages with tax or legal rules (freshness focus of the January 2027 core update).
-      (27 Dec: first one on `/id/terbilang`, "Diperiksa terakhir: Desember 2026". Still to do on the kwitansi, Spanish and Portuguese pages.)
+      (27 Dec: first one on `/id/terbilang`, "Diperiksa terakhir: Desember 2026". 28 Dec run: `/es/numeros-a-letras`. Still to do on the kwitansi,
+      Spanish and Portuguese generator pages.)
 
 ## Distribution (owner actions — needs accounts, the daily task can't do these)
 - [x] **Bing Webmaster Tools** (13 Dec): sitemap was already in (145 URLs). Found 0 impressions and the

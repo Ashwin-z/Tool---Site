@@ -10,6 +10,7 @@ import { PT_INVOICE } from "@/lib/pt-invoice";
 import { PT_QUOTE } from "@/lib/pt-quote";
 import { PT_RECEIPT } from "@/lib/pt-receipt";
 import { ID_RECEIPT } from "@/lib/id-receipt";
+import { ES_NUMEROS } from "@/lib/es-numeros-a-letras";
 import { ID_TERBILANG } from "@/lib/id-terbilang";
 import { TEMPLATE_PAGES } from "@/lib/template-pages";
 
@@ -59,6 +60,8 @@ Each has presets for Spain, Mexico, Colombia, Argentina, Chile and Peru (currenc
 ${translated([ES_INVOICE, ES_QUOTE, ES_RECEIPT])}
 Spanish invoice templates by profession (they open the Spanish invoice generator pre-filled and explain Spanish VAT and IRPF for that trade):
 ${esTemplates}
+Spanish numbers to words ("cantidad con letra"): Mexican "PESOS 50/100 M.N." form for facturas and cheques, euros with céntimos, 17 other currencies, plain numbers with decimals, RAE spelling rules, and a batch box for a whole Excel column.
+- [${ES_NUMEROS.h1}](${BASE}${ES_NUMEROS.path}): ${ES_NUMEROS.metaDescription}
 
 ## Document generators in Brazilian Portuguese (Português)
 The invoice ("fatura", a billing document that is clearly not a "nota fiscal") has versions for services, credit sales, monthly statements, recurring fees and foreign clients, with a due date and Pix details, and can be turned into a receipt. The quote has versions for services, building work, repairs, products and projects (titled "Proposta comercial"), with a validity date and a space for approval, and can be copied into an invoice or a receipt. The receipt has versions for simple payments, services, rent, sales and part payments. It writes the traditional "Recebi de… a quantia de…" declaration with the amount in words.

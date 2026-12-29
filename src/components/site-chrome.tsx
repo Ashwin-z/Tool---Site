@@ -37,6 +37,7 @@ const CHROME: Record<Exclude<Locale, "en">, ChromeText> = {
       { label: "Factura de reformas", href: "/es/plantillas-de-factura/reformas" },
       { label: "Factura de diseñador gráfico", href: "/es/plantillas-de-factura/disenador-grafico" },
       { label: "Factura de clases particulares", href: "/es/plantillas-de-factura/clases-particulares" },
+      { label: "Números a letras", href: "/es/numeros-a-letras" },
     ],
     siteTitle: "ToolMint (en inglés)",
     site: [

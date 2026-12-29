@@ -18,7 +18,7 @@
  */
 import type { Locale } from "@/lib/i18n";
 
-type EsCurrency = {
+export type EsCurrency = {
   one: string;
   many: string;
   /** Cents, singular and plural. Omit for currencies without them. */
@@ -27,7 +27,8 @@ type EsCurrency = {
   feminine?: boolean;
 };
 
-const ES_CURRENCIES: Record<string, EsCurrency> = {
+/** Also used by the Spanish numbers-to-words page (`src/lib/numeros-a-letras.ts`). */
+export const ES_CURRENCIES: Record<string, EsCurrency> = {
   EUR: { one: "euro", many: "euros", cents: ["céntimo", "céntimos"] },
   MXN: { one: "peso", many: "pesos", cents: ["centavo", "centavos"] },
   COP: { one: "peso colombiano", many: "pesos colombianos", cents: ["centavo", "centavos"] },

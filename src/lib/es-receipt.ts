@@ -178,6 +178,6 @@ export const ES_RECEIPT: LocalizedDocPage = {
     { href: "/es/generador-de-facturas", name: "Generador de facturas", desc: "Crea una factura con IVA y retención, y descárgala en PDF." },
     { href: "/es/generador-de-presupuestos", name: "Generador de presupuestos y cotizaciones", desc: "Envía el precio a tu cliente antes de empezar." },
     { href: "/tools/credit-note-generator", name: "Nota de crédito (en inglés)", desc: "Devuelve un importe o corrige una factura." },
-    { href: "/tools/delivery-note-generator", name: "Albarán o nota de entrega (en inglés)", desc: "Detalla lo que entregas, sin precios." },
+    { href: "/es/numeros-a-letras", name: "Números a letras", desc: "Cantidad con letra para cheques, pagarés y contratos, o una columna entera de Excel." },
   ],
 };

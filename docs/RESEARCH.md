@@ -3,6 +3,29 @@
 The daily task adds a dated section here at least once a week (see the scheduled task, step 3).
 Use it to choose what to build. Keep each section short: findings, what it means for ToolMint, sources.
 
+## 2026-12-29 — Weekly check (Monday run)
+
+**Findings**
+- January 2027 core update: still only pre-announced (16 Dec), no start date yet. Google says it is about how content is evaluated, "including freshness", and longer, more complex queries. Nothing new since 26 Dec.
+- AdSense: no change that affects this site. AdSense for Search policies merge into one set on 17 Jan 2027 (search ads only, not the display ads we plan). Visible AI labels on ads now also in California, South Korea and Vietnam (Nov 2026); Google says publishers have nothing to set.
+- Spanish "convertir números a letras": the results (checked with web search, not Google itself) are code libraries (GitHub, Packagist, PyPI), forum threads with VBA macros, dCode, and one Argentine calculator site (hacecuentas.com, updated June 2026) that offers a cheque format and an embeddable widget with a credit link. The Mexican form "PESOS 00/100 M.N." is printed on most CFDI PDFs, so "importe con letra" and "cantidad con letra" are everyday searches.
+- The embed widget on that competitor confirms the backlink idea in the plan (Traffic multipliers: embeddable widget).
+
+**What it means for ToolMint**
+1. Built today: `/es/numeros-a-letras`. Next in the same family: Brazilian Portuguese "valor por extenso" (same pattern, the function exists).
+2. After both number-to-words pages exist, an embeddable converter (iframe with a credit link) for the English, Spanish, Portuguese and Indonesian versions is a cheap way to earn backlinks.
+3. Keep "Last checked" dates honest; the January update is the reason.
+
+**Sources**
+- https://www.seroundtable.com/google-preannounces-january-2027-core-update-42786.html
+- https://keywordseverywhere.com/news/google-algorithm-updates/january-2027-core-update/
+- https://ppc.land/google-drops-fixed-ad-limits-from-adsense-search-rules-in-january/
+- https://support.google.com/adsense/answer/18937188
+- https://hacecuentas.com/conversor-numero-a-letras-cantidad
+- https://www.rae.es/dpd/mil , https://www.rae.es/dpd/cardinal , https://www.rae.es/dpd/billón
+- https://sitl.diputados.gob.mx/LXVI_leg/cuadros_comparativos/1PO2/0063-1PO2-25.pdf (LGTOC art. 16, current text)
+- https://www.supercontable.com/informacion/ley_gestion/Art._7._Ley_19-1985-_Cambiaria_y_del_Cheque.html
+
 ## 2026-12-26 — Strategy for the 5-month goal
 
 **Findings**

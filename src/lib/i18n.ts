@@ -59,8 +59,8 @@ export const TRANSLATIONS: Partial<Record<Locale, string>>[] = [
     id: "/id/kwitansi-online",
   },
   { en: "/tools/quotation-generator", es: "/es/generador-de-presupuestos", pt: "/pt/gerador-de-orcamento" },
-  // Number to words. Add the Spanish and Portuguese pages here when they exist.
-  { en: "/tools/number-to-words", id: "/id/terbilang" },
+  // Number to words. Add the Portuguese page ("valor por extenso") here when it exists.
+  { en: "/tools/number-to-words", es: "/es/numeros-a-letras", id: "/id/terbilang" },
   // Invoice templates by profession (src/lib/es-invoice-templates.ts).
   { en: "/invoice-templates/contractor", es: "/es/plantillas-de-factura/reformas" },
   { en: "/invoice-templates/graphic-designer", es: "/es/plantillas-de-factura/disenador-grafico" },

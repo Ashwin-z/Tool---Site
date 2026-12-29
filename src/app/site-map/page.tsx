@@ -22,6 +22,7 @@ const coreLinks = [
   { label: "Plantilla de factura de reformas (Español)", href: "/es/plantillas-de-factura/reformas" },
   { label: "Plantilla de factura para diseñador gráfico (Español)", href: "/es/plantillas-de-factura/disenador-grafico" },
   { label: "Plantilla de factura de clases particulares (Español)", href: "/es/plantillas-de-factura/clases-particulares" },
+  { label: "Números a letras (Español)", href: "/es/numeros-a-letras" },
   { label: "Gerador de fatura (Português)", href: "/pt/gerador-de-fatura" },
   { label: "Gerador de orçamento (Português)", href: "/pt/gerador-de-orcamento" },
   { label: "Gerador de recibo (Português)", href: "/pt/gerador-de-recibo" },
