@@ -165,6 +165,7 @@ export const ID_TERBILANG = {
   relatedTitle: "Alat lain",
   related: [
     { href: "/id/kwitansi-online", name: "Kwitansi online", desc: "Buat kwitansi PDF dengan terbilang otomatis, tanda tangan dan pengingat meterai." },
+    { href: "/id/buat-invoice", name: "Buat invoice", desc: "Invoice PDF dengan jatuh tempo, rekening bank dan total terbilang otomatis." },
     { href: "/tools/number-to-words", name: "Number to words (bahasa Inggris)", desc: "Untuk cek dan invoice dalam bahasa Inggris: dolar, euro, rupee." },
     { href: "/templates/receipt-template-excel", name: "Template kwitansi Excel (bahasa Inggris)", desc: "File Excel yang menghitung sisa pembayaran, dengan buku catatan kwitansi." },
   ],

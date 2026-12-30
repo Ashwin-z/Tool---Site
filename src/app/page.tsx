@@ -3,6 +3,8 @@ import Link from "next/link";
 import { BRAND_META_DESCRIPTION, organizationSchema, webSiteSchema } from "@/lib/brand";
 import { DOC_CONFIGS } from "@/lib/business-docs";
 import { INVOICE_TEMPLATES } from "@/lib/invoice-templates";
+import { LANG_TAGS, LOCALE_NAMES, type Locale } from "@/lib/i18n";
+import { TEMPLATE_PAGES } from "@/lib/template-pages";
 
 const HOME_TITLE = "Free Invoice Generator – Quotes, Receipts & PDF | ToolMint";
 
@@ -36,6 +38,42 @@ const pdfTools = [
   { name: "Protect PDF", href: "/tools/protect-pdf", desc: "Password-protect documents." },
   { name: "Image to PDF", href: "/tools/image-to-pdf", desc: "Turn receipt photos into a PDF." },
   { name: "Edit PDF", href: "/tools/edit-pdf", desc: "Fix a detail without Acrobat." },
+];
+
+/**
+ * Translated pages, written in their own language (each link carries lang and hrefLang).
+ * Add a page here when it ships, together with TRANSLATIONS in src/lib/i18n.ts.
+ */
+const otherLanguages: { locale: Exclude<Locale, "en">; intro: string; links: { name: string; href: string; desc: string }[] }[] = [
+  {
+    locale: "es",
+    intro: "Facturas, presupuestos y recibos en español, con IVA, IRPF y la moneda de tu país.",
+    links: [
+      { name: "Generador de facturas", href: "/es/generador-de-facturas", desc: "Factura en PDF con IVA y retención de IRPF." },
+      { name: "Generador de presupuestos", href: "/es/generador-de-presupuestos", desc: "Presupuesto o cotización lista para enviar." },
+      { name: "Generador de recibos", href: "/es/generador-de-recibos", desc: "Recibo de pago con el importe en letra." },
+      { name: "Números a letras", href: "/es/numeros-a-letras", desc: "Cantidad con letra para facturas y cheques." },
+      { name: "Factura de reformas", href: "/es/plantillas-de-factura/reformas", desc: "Obras y reformas, con IVA del 10 % o del 21 %." },
+    ],
+  },
+  {
+    locale: "pt",
+    intro: "Fatura, orçamento e recibo em português do Brasil, em reais e com Pix.",
+    links: [
+      { name: "Gerador de fatura", href: "/pt/gerador-de-fatura", desc: "Fatura em PDF com vencimento e dados do Pix." },
+      { name: "Gerador de orçamento", href: "/pt/gerador-de-orcamento", desc: "Orçamento ou proposta comercial para o cliente." },
+      { name: "Gerador de recibo", href: "/pt/gerador-de-recibo", desc: "Recibo de pagamento com o valor por extenso." },
+    ],
+  },
+  {
+    locale: "id",
+    intro: "Invoice, kwitansi dan terbilang dalam bahasa Indonesia, dalam rupiah.",
+    links: [
+      { name: "Buat invoice", href: "/id/buat-invoice", desc: "Invoice PDF dengan terbilang dan rekening bank." },
+      { name: "Kwitansi online", href: "/id/kwitansi-online", desc: "Kwitansi dengan terbilang dan pengingat meterai." },
+      { name: "Terbilang rupiah", href: "/id/terbilang", desc: "Ubah angka menjadi kata untuk kwitansi dan cek." },
+    ],
+  },
 ];
 
 const valueProps = [
@@ -154,6 +192,51 @@ export default function Home() {
               >
                 {t.profession}
               </Link>
+            ))}
+          </div>
+        </section>
+
+        <section className="mt-16">
+          <h2 className="font-display text-2xl font-bold tracking-tight text-foreground md:text-3xl">Templates for Word and Excel</h2>
+          <p className="mt-2 max-w-2xl text-sm leading-7 text-muted">
+            Prefer to fill in a file yourself? Pick a design and currency and download an editable .docx or .xlsx. The Excel files
+            do the sums for you.
+          </p>
+          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {TEMPLATE_PAGES.map((t) => (
+              <Link
+                key={t.slug}
+                href={`/templates/${t.slug}`}
+                className="rounded-xl border border-white/10 bg-white/[.02] p-4 transition hover:-translate-y-0.5 hover:border-white/20"
+              >
+                <h3 className="font-semibold text-foreground">{t.name}</h3>
+                <p className="mt-1 text-xs leading-5 text-muted">{t.shortDesc}</p>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        <section className="mt-16">
+          <h2 className="font-display text-2xl font-bold tracking-tight text-foreground md:text-3xl">In Spanish, Portuguese and Indonesian</h2>
+          <p className="mt-2 max-w-2xl text-sm leading-7 text-muted">
+            These pages are written in their own language, with the local tax terms, currency and document layout.
+          </p>
+          <div className="mt-6 grid gap-6 lg:grid-cols-3">
+            {otherLanguages.map((group) => (
+              <div key={group.locale} lang={LANG_TAGS[group.locale]} className="rounded-2xl border border-white/10 bg-white/[.02] p-5">
+                <h3 className="font-display text-lg font-bold text-foreground">{LOCALE_NAMES[group.locale]}</h3>
+                <p className="mt-1 text-xs leading-5 text-muted">{group.intro}</p>
+                <ul className="mt-4 space-y-3">
+                  {group.links.map((l) => (
+                    <li key={l.href}>
+                      <Link href={l.href} hrefLang={group.locale} className="text-sm font-semibold text-[#6c63ff] hover:underline">
+                        {l.name}
+                      </Link>
+                      <p className="text-xs leading-5 text-muted">{l.desc}</p>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ))}
           </div>
         </section>

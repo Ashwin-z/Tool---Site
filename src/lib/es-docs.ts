@@ -196,6 +196,8 @@ export const ES_UI: DocUi = {
 /** Page copy that has no English counterpart in DocConfig. */
 export type LocalizedDocPage = {
   path: string;
+  /** Visible "last checked" line under the legal section. Change it only after re-checking the rules. */
+  checked?: string;
   config: DocConfig;
   badges: string;
   breadcrumbHome: string;

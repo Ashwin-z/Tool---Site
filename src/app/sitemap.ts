@@ -9,6 +9,7 @@ import { INVOICE_TEMPLATES } from "@/lib/invoice-templates";
 import { TEMPLATE_PAGES } from "@/lib/template-pages";
 import { DOC_SLUGS } from "@/lib/business-docs";
 import { TRANSLATED_PATHS, languageAlternates } from "@/lib/i18n";
+import { pageLastModified } from "@/lib/page-dates";
 
 const BASE_URL = "https://toolmint.tools";
 
@@ -65,12 +66,24 @@ function alternatesFor(route: string): Pick<MetadataRoute.Sitemap[number], "alte
   return languages ? { alternates: { languages } } : {};
 }
 
+/** The blog index changes when a listed post is published or updated. */
+function newestPostDate(): Date {
+  const newest = blogPosts
+    .filter(isBlogPostIndexable)
+    .map((post) => post.updatedAt ?? post.publishedAt)
+    .sort()
+    .at(-1);
+  return new Date(newest ?? "2026-11-28");
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const routes = [...new Set([...STATIC_ROUTES, ...(await getToolRoutes())])];
 
-  // Build time, not a hardcoded date. Every URL previously claimed
-  // 2026-05-15 forever, which tells Google nothing ever changes.
-  const lastModified = new Date();
+  // <lastmod> is the date the page's content last changed (src/lib/page-dates.ts,
+  // written by scripts/page-dates.mjs from git history). It used to be the build
+  // time, so every deploy told Google that all pages were new, and Google ignores
+  // lastmod that is not accurate. Before that it was a fixed 2026-05-15 forever.
+  // Run `node scripts/page-dates.mjs` after changing pages.
 
   const toolEntries: MetadataRoute.Sitemap = routes.map((route) => {
     const isHome = route === "";
@@ -80,7 +93,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     return {
       url: `${BASE_URL}${route}`,
-      lastModified,
+      lastModified: pageLastModified(route),
       changeFrequency: (isHome || isToolsIndex
         ? "weekly"
         : "monthly") as MetadataRoute.Sitemap[number]["changeFrequency"],
@@ -98,7 +111,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const blogIndexEntry: MetadataRoute.Sitemap = [
     {
       url: `${BASE_URL}/blog`,
-      lastModified,
+      lastModified: newestPostDate(),
       changeFrequency: "weekly",
       priority: 0.8,
     },
@@ -106,7 +119,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const templateEntries: MetadataRoute.Sitemap = INVOICE_TEMPLATES.map((t) => ({
     url: `${BASE_URL}/invoice-templates/${t.slug}`,
-    lastModified,
+    lastModified: pageLastModified(`/invoice-templates/${t.slug}`),
     changeFrequency: "monthly",
     priority: 0.8,
     ...alternatesFor(`/invoice-templates/${t.slug}`),
@@ -114,7 +127,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const templateFileEntries: MetadataRoute.Sitemap = TEMPLATE_PAGES.map((p) => ({
     url: `${BASE_URL}/templates/${p.slug}`,
-    lastModified,
+    lastModified: pageLastModified(`/templates/${p.slug}`),
     changeFrequency: "monthly",
     priority: 0.9,
   }));
@@ -128,7 +141,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const translatedEntries: MetadataRoute.Sitemap = TRANSLATED_PATHS.map((route) => ({
     url: `${BASE_URL}${route}`,
-    lastModified,
+    lastModified: pageLastModified(route),
     changeFrequency: "monthly",
     priority: 0.9,
     ...alternatesFor(route),

@@ -51,7 +51,7 @@ export const OG_LOCALES: Record<Locale, string> = {
  * missing or half-English page.
  */
 export const TRANSLATIONS: Partial<Record<Locale, string>>[] = [
-  { en: "/tools/invoice-generator", es: "/es/generador-de-facturas", pt: "/pt/gerador-de-fatura" },
+  { en: "/tools/invoice-generator", es: "/es/generador-de-facturas", pt: "/pt/gerador-de-fatura", id: "/id/buat-invoice" },
   {
     en: "/tools/receipt-generator",
     es: "/es/generador-de-recibos",

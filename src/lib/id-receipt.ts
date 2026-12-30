@@ -85,6 +85,7 @@ export const ID_RECEIPT_UI: DocUi = {
 
 export const ID_RECEIPT: LocalizedDocPage = {
   path: "/id/kwitansi-online",
+  checked: "Diperiksa terakhir: Desember 2026",
   config: {
     slug: "id/kwitansi-online",
     kind: "receipt",
@@ -221,6 +222,6 @@ export const ID_RECEIPT: LocalizedDocPage = {
   related: [
     { href: "/id/terbilang", name: "Terbilang rupiah", desc: "Ubah angka menjadi huruf untuk cek, kontrak atau akta, juga banyak angka sekaligus dari Excel." },
     { href: "/templates/receipt-template-excel", name: "Template kwitansi Excel (bahasa Inggris)", desc: "File Excel yang menghitung sisa pembayaran, dengan buku catatan kwitansi." },
-    { href: "/tools/invoice-generator", name: "Invoice generator (bahasa Inggris)", desc: "Untuk menagih klien di luar negeri, dalam bahasa Inggris dan mata uang asing." },
+    { href: "/id/buat-invoice", name: "Buat invoice", desc: "Tagih klien sebelum dibayar: jatuh tempo, rekening bank dan terbilang, lalu jadikan kwitansi." },
   ],
 };

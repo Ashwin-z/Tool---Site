@@ -520,7 +520,8 @@ export default function BusinessDocGenerator({ slug, config, ui = EN_UI, initial
   }, [carriesTax, cfg, initial, ui]);
 
   const totals = useMemo(() => computeTotals(draft), [draft]);
-  const received = totals.paid || totals.total;
+  // Receipts write out what was received; invoices and quotes write out the total ("Terbilang").
+  const received = cfg.paidStamp ? totals.paid || totals.total : totals.total;
   const words = toWords && showWords ? receiptStatement(ui, draft, received, toWords(ui.locale, received, draft.currency)) : "";
   const set = useCallback(<K extends keyof DocDraft>(k: K, v: DocDraft[K]) => setDraft((d) => ({ ...d, [k]: v })), []);
 
@@ -837,7 +838,8 @@ export default function BusinessDocGenerator({ slug, config, ui = EN_UI, initial
                   ))}
                 </select>
               </Field>
-              {!ui.hideTax && (
+              {/* Hidden where tax doesn't belong, unless a copied document brought a rate with it. */}
+              {(!ui.hideTax || draft.taxRate > 0) && (
                 <>
                   <Field label={ui.taxName}>
                     <input className={inputCls} style={inputStyle} value={draft.taxLabel} onChange={(e) => set("taxLabel", e.target.value)} placeholder={ui.taxNamePlaceholder} />

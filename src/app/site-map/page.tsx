@@ -26,6 +26,7 @@ const coreLinks = [
   { label: "Gerador de fatura (Português)", href: "/pt/gerador-de-fatura" },
   { label: "Gerador de orçamento (Português)", href: "/pt/gerador-de-orcamento" },
   { label: "Gerador de recibo (Português)", href: "/pt/gerador-de-recibo" },
+  { label: "Buat invoice (Bahasa Indonesia)", href: "/id/buat-invoice" },
   { label: "Kwitansi online (Bahasa Indonesia)", href: "/id/kwitansi-online" },
   { label: "Terbilang rupiah (Bahasa Indonesia)", href: "/id/terbilang" },
   { label: "About", href: "/about" },

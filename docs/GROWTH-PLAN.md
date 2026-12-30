@@ -66,6 +66,8 @@ traffic would earn ~nothing from ads, and Yandex (not Google) dominates search t
    and note it in the log for the owner.
 7. Log every run in `docs/DAILY-LOG.md`: what changed, files touched, what's next,
    anything the owner must do.
+   Before the type-check, run `node scripts/page-dates.mjs` (about 2 minutes on this PC) whenever a page changed:
+   it rewrites `src/lib/page-dates.ts`, the real last-changed date per page used as `<lastmod>` in sitemap.xml.
 8. Mix the work: roughly every third run (or when the current roadmap item is blocked),
    take the next unchecked item from **Traffic multipliers** instead of the language roadmap.
 
@@ -93,13 +95,16 @@ traffic would earn ~nothing from ads, and Yandex (not Google) dominates search t
       together with more templates (likely next: fotógrafo, traductor, fontanero), and never copy an entry to make a new trade.
 
 ### Weeks 5–6 (11–24 Jan): Indonesian + German
-- [ ] `/id/buat-invoice`, `/id/kwitansi-online` (kwitansi layout: "Telah terima dari", "Uang sejumlah", terbilang in Indonesian words). Default IDR, PPN.
+- [x] (30 Dec: both pages and the terbilang page live) `/id/buat-invoice`, `/id/kwitansi-online` (kwitansi layout: "Telah terima dari", "Uang sejumlah", terbilang in Indonesian words). Default IDR, PPN.
       - [x] `/id/kwitansi-online` (26 Dec). Text in `src/lib/id-receipt.ts`, shared UI text in `src/lib/id-docs.ts`. Five buttons: Umum, Sewa / kos,
             Jasa, Jual beli, DP / uang muka. Prints "Telah terima dari / Uang sejumlah (terbilang) / Untuk pembayaran", shows the Rp10.000 meterai hint
             above Rp5.000.000, tax fields hidden. Covers "kuitansi" (KBBI spelling) in the FAQ, so no second page for that spelling.
       - [x] `/id/terbilang` (27 Dec, from New tools): Indonesian number to words. Linked from the kwitansi page and the Indonesian footer.
-      - [ ] `/id/buat-invoice` (next Indonesian page). When it exists, add `conversions` (invoice to kwitansi), swap the English related links on the kwitansi
-            page, and link it from `/id/terbilang`.
+      - [x] `/id/buat-invoice` (29 Dec run, done on 30 Dec). Text in `src/lib/id-invoice.ts`. Five buttons: Jasa / freelance, Penjualan barang,
+            DP / termin (prints INVOICE UANG MUKA), Tagihan bulanan, Klien luar negeri. Prints "Terbilang" of the total, due date 14 days, bank transfer
+            block. PPN field shown but 0 (only PKP; FAQ explains 12% x DPP 11/12 = 11%). FAQ covers PPh 21 vs PPh 23 and why an invoice needs no meterai.
+            "Buat kwitansi" copies it into the kwitansi page. Linked from the kwitansi and terbilang pages, Indonesian footer, site map, llms.txt.
+            Next Indonesian candidates, only with evidence: a quote page (penawaran harga) or "surat jalan" (delivery note).
 - [ ] `/de/rechnung-erstellen`, `/de/angebot-erstellen`, `/de/quittung-erstellen`. Default EUR, "MwSt./USt.", optional Kleinunternehmer §19 UStG note.
 
 ### Weeks 7–8 (25 Jan–7 Feb): French + review
@@ -150,6 +155,14 @@ Keep `/llms.txt` updated whenever new sections or languages ship.
       page is closed. Save the last few drafts in the browser (opt-in, all languages) so an accepted quote can be
       turned into an invoice days later.
 - [ ] **Speed:** check generator pages ship minimal JS; lazy-load the PDF library only on "Download".
+- [x] (30 Dec) **Crawl paths and honest sitemap dates.** Search Console showed Google crawls only the 70 old indexed pages and has
+      never crawled the invoice or receipt generator, while the sitemap gave every URL the build time as lastmod (so after each
+      deploy all 160 pages claimed to be new, and Google ignores lastmod it cannot trust). Now `<lastmod>` is the date each page
+      really changed (`scripts/page-dates.mjs` writes `src/lib/page-dates.ts` from git history; pages in a hreflang group share
+      the newest date). The home page (indexed) now links to the six Word and Excel templates and to every translated page, in
+      that language; the two indexed blog posts link to the receipt, cash receipt, tax invoice and invoice generators.
+      Next in this line: backlinks (embeddable widget) and, if the indexed count still does not grow by mid January, a review of
+      which old indexed pages to noindex next.
 
 ## New tools (added 26 Dec — the daily task may add tools here without asking)
 
@@ -173,8 +186,9 @@ and write one line here on why it was chosen. Never more than one new tool per r
       - [ ] Portuguese "valor por extenso" (`/pt/valor-por-extenso`, check the slug against searches first). Same pattern; add it to the same
             hreflang group in `TRANSLATIONS`. After that, consider an embeddable converter for backlinks (see RESEARCH.md, 29 Dec).
 - [ ] "Last checked" date on pages with tax or legal rules (freshness focus of the January 2027 core update).
-      (27 Dec: first one on `/id/terbilang`, "Diperiksa terakhir: Desember 2026". 28 Dec run: `/es/numeros-a-letras`. Still to do on the kwitansi,
-      Spanish and Portuguese generator pages.)
+      (27 Dec: first one on `/id/terbilang`, "Diperiksa terakhir: Desember 2026". 28 Dec run: `/es/numeros-a-letras`. 30 Dec: translated generator
+      pages now support it (`checked` in `LocalizedDocPage`, shown under the legal section); set on `/id/buat-invoice` and `/id/kwitansi-online`.
+      Still to do: the Spanish and Portuguese generator pages, but only after actually re-checking their rules.)
 
 ## Distribution (owner actions — needs accounts, the daily task can't do these)
 - [x] **Bing Webmaster Tools** (13 Dec): sitemap was already in (145 URLs). Found 0 impressions and the

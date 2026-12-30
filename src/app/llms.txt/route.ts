@@ -9,6 +9,7 @@ import { INVOICE_TEMPLATES } from "@/lib/invoice-templates";
 import { PT_INVOICE } from "@/lib/pt-invoice";
 import { PT_QUOTE } from "@/lib/pt-quote";
 import { PT_RECEIPT } from "@/lib/pt-receipt";
+import { ID_INVOICE } from "@/lib/id-invoice";
 import { ID_RECEIPT } from "@/lib/id-receipt";
 import { ES_NUMEROS } from "@/lib/es-numeros-a-letras";
 import { ID_TERBILANG } from "@/lib/id-terbilang";
@@ -69,7 +70,8 @@ ${translated([PT_INVOICE, PT_QUOTE, PT_RECEIPT])}
 
 ## Document generators in Indonesian (Bahasa Indonesia)
 The receipt ("kwitansi") writes the traditional "Telah terima dari / Uang sejumlah / Untuk pembayaran" lines with the amount in Indonesian words (terbilang), in rupiah by default. Versions for general payments, rent (including "kos" rooms), services, sales and down payments. It reminds the user of the Rp10.000 stamp duty (bea meterai) on receipts above Rp5.000.000.
-${translated([ID_RECEIPT])}
+The invoice prints the total in words ("Terbilang"), a due date and bank details, with versions for services and freelancers, sales of goods, down payments and progress billing, monthly fees and foreign clients. PPN is optional (only for registered PKP businesses) and the page explains PPh 21 and PPh 23 withholding. A paid invoice can be turned into a kwitansi.
+${translated([ID_INVOICE, ID_RECEIPT])}
 - [${ID_TERBILANG.h1}](${BASE}${ID_TERBILANG.path}): ${ID_TERBILANG.metaDescription}
 
 ## Downloadable templates (Word and Excel)

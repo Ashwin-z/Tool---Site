@@ -1390,7 +1390,7 @@ export const blogPosts: BlogPost[] = [
       { q: "Do I write 'and' before every part of the number?", a: "No. In standard US English, 'and' is used only before the cents portion — not between thousands, hundreds, and so on." },
       { q: "What if the amount has no cents?", a: "Write 'and 00/100' or 'and no/100' after the dollar amount to make it clear the line is complete. This prevents someone from adding a cents value after the fact." },
     ],
-    relatedToolSlugs: ["number-to-words", "word-counter", "text-case-converter"],
+    relatedToolSlugs: ["number-to-words", "cash-receipt-generator", "receipt-generator", "invoice-generator"],
     relatedPostSlugs: [],
   },
   {
@@ -1438,7 +1438,7 @@ export const blogPosts: BlogPost[] = [
       { q: "How do I separate CGST and SGST from a GST-inclusive price?", a: "For intrastate supplies, GST is split equally between CGST and SGST. If the total GST is ₹180 at 18%, CGST = ₹90 and SGST = ₹90." },
       { q: "Can I use the GST calculator on this site for reverse calculation?", a: "Yes. The ToolMint GST Calculator has a 'Remove GST' mode — enter the inclusive price and select the rate, and it calculates the pre-tax value and GST component instantly." },
     ],
-    relatedToolSlugs: ["gst-calculator", "profit-margin-calculator", "percentage-calculator"],
+    relatedToolSlugs: ["gst-calculator", "tax-invoice-generator", "invoice-generator", "profit-margin-calculator"],
     relatedPostSlugs: ["cgpa-to-percentage-india-formula", "emi-on-20-lakh-home-loan"],
   },
   {

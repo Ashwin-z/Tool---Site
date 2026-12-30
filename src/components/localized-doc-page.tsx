@@ -178,6 +178,7 @@ export default function LocalizedDocPageView({ page, ui }: { page: LocalizedDocP
                 {p}
               </p>
             ))}
+            {page.checked && <p className="mt-4 text-xs font-medium text-muted">{page.checked}</p>}
           </section>
 
           <section className="mt-14">
