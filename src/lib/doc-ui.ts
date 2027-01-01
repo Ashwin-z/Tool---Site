@@ -24,6 +24,15 @@ export type CountryPreset = {
   note: string;
   /** Local name of the document, when it changes by country ("COTIZACIÓN"). */
   docTitle?: string;
+  /** Form label of the tax number when it differs from the printed one ("Steuernummer oder USt-IdNr."). */
+  taxIdFieldLabel?: string;
+  /**
+   * A sentence the law requires on the document for this choice, printed under
+   * the totals and not editable, e.g. the § 19 UStG note of a German Kleinunternehmer.
+   */
+  printedNote?: string;
+  /** No tax may be shown for this choice (Kleinunternehmer, reverse charge): hides the tax fields while the rate is 0. */
+  noTax?: boolean;
 };
 
 /**
@@ -159,8 +168,12 @@ export type DocUi = {
   statement?: DocStatement;
   variantQuestion?: string;
   variants?: DocVariant[];
-  /** Tax numbers recognised by length, e.g. 11 = CPF, 14 = CNPJ. `company` selects the plural statement. */
-  taxIdKinds?: { length: number; label: string; company?: boolean }[];
+  /**
+   * Tax numbers recognised by length (11 = CPF, 14 = CNPJ) or, when `pattern` is
+   * set, by a regular expression on the number without spaces or punctuation
+   * (EU VAT numbers start with two letters). `company` selects the plural statement.
+   */
+  taxIdKinds?: { length?: number; pattern?: string; label: string; company?: boolean }[];
   /** Removes the tax name and rate, where adding a tax on top would be wrong. */
   hideTax?: boolean;
   /**
@@ -269,8 +282,8 @@ export const EN_UI: DocUi = {
 
 /** "CPF", "CNPJ"… for a given number, or undefined when it can't be told apart. */
 export function taxIdKind(ui: DocUi, value: string) {
-  const length = value.replace(/[^0-9a-z]/gi, "").length;
-  return ui.taxIdKinds?.find((k) => k.length === length);
+  const compact = value.replace(/[^0-9a-z]/gi, "");
+  return ui.taxIdKinds?.find((k) => (k.pattern ? new RegExp(k.pattern, "i").test(compact) : k.length === compact.length));
 }
 
 /** Fill `{name}` placeholders. */

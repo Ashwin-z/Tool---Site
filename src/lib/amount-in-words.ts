@@ -131,10 +131,11 @@ function amountInWordsEs(value: number, currency: string): string {
 }
 
 /** Returns lower case: Portuguese receipts use the amount inside a sentence (`DocUi.statement`). */
-type PtCurrency = { one: string; many: string; cents?: [string, string]; feminine?: boolean };
+export type PtCurrency = { one: string; many: string; cents?: [string, string]; feminine?: boolean };
 
 const CENTAVOS: [string, string] = ["centavo", "centavos"];
-const PT_CURRENCIES: Record<string, PtCurrency> = {
+/** Also used by the Portuguese "valor por extenso" page (`src/lib/valor-por-extenso.ts`). */
+export const PT_CURRENCIES: Record<string, PtCurrency> = {
   BRL: { one: "real", many: "reais", cents: CENTAVOS },
   USD: { one: "dólar americano", many: "dólares americanos", cents: CENTAVOS },
   EUR: { one: "euro", many: "euros", cents: ["cêntimo", "cêntimos"] },
@@ -170,12 +171,16 @@ function ptBelowThousand(n: number, feminine: boolean): string {
   return parts.join(" e ");
 }
 
-/** A whole number before a noun, up to 999 999 999 999. */
-function ptInteger(n: number, feminine = false): string {
+/**
+ * A whole number before a noun, up to 999 999 999 999 999 (short scale: trilhão = 10^12).
+ * Also used by the Portuguese "valor por extenso" page.
+ */
+export function ptInteger(n: number, feminine = false): string {
   if (n === 0) return "zero";
   const classes: [number, (v: number) => string][] = [
-    // "milhão" and "bilhão" are masculine whatever the currency.
-    [Math.floor(n / 1e9), (v) => (v === 1 ? "um bilhão" : `${ptBelowThousand(v, false)} bilhões`)],
+    // "milhão", "bilhão" and "trilhão" are masculine whatever the currency.
+    [Math.floor(n / 1e12), (v) => (v === 1 ? "um trilhão" : `${ptBelowThousand(v, false)} trilhões`)],
+    [Math.floor(n / 1e9) % 1000, (v) => (v === 1 ? "um bilhão" : `${ptBelowThousand(v, false)} bilhões`)],
     [Math.floor(n / 1e6) % 1000, (v) => (v === 1 ? "um milhão" : `${ptBelowThousand(v, false)} milhões`)],
     [Math.floor(n / 1e3) % 1000, (v) => (v === 1 ? "mil" : `${ptBelowThousand(v, feminine)} mil`)],
     [n % 1000, (v) => ptBelowThousand(v, feminine)],

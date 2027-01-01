@@ -63,6 +63,7 @@ const otherLanguages: { locale: Exclude<Locale, "en">; intro: string; links: { n
       { name: "Gerador de fatura", href: "/pt/gerador-de-fatura", desc: "Fatura em PDF com vencimento e dados do Pix." },
       { name: "Gerador de orçamento", href: "/pt/gerador-de-orcamento", desc: "Orçamento ou proposta comercial para o cliente." },
       { name: "Gerador de recibo", href: "/pt/gerador-de-recibo", desc: "Recibo de pagamento com o valor por extenso." },
+      { name: "Valor por extenso", href: "/pt/valor-por-extenso", desc: "Números e reais por extenso para cheques e contratos." },
     ],
   },
   {
@@ -72,6 +73,13 @@ const otherLanguages: { locale: Exclude<Locale, "en">; intro: string; links: { n
       { name: "Buat invoice", href: "/id/buat-invoice", desc: "Invoice PDF dengan terbilang dan rekening bank." },
       { name: "Kwitansi online", href: "/id/kwitansi-online", desc: "Kwitansi dengan terbilang dan pengingat meterai." },
       { name: "Terbilang rupiah", href: "/id/terbilang", desc: "Ubah angka menjadi kata untuk kwitansi dan cek." },
+    ],
+  },
+  {
+    locale: "de",
+    intro: "Rechnungen auf Deutsch, mit Umsatzsteuer, als Kleinunternehmer oder mit Reverse Charge.",
+    links: [
+      { name: "Rechnung erstellen", href: "/de/rechnung-erstellen", desc: "PDF-Rechnung mit allen Pflichtangaben und § 19-Hinweis." },
     ],
   },
 ];
@@ -217,11 +225,11 @@ export default function Home() {
         </section>
 
         <section className="mt-16">
-          <h2 className="font-display text-2xl font-bold tracking-tight text-foreground md:text-3xl">In Spanish, Portuguese and Indonesian</h2>
+          <h2 className="font-display text-2xl font-bold tracking-tight text-foreground md:text-3xl">In Spanish, Portuguese, Indonesian and German</h2>
           <p className="mt-2 max-w-2xl text-sm leading-7 text-muted">
             These pages are written in their own language, with the local tax terms, currency and document layout.
           </p>
-          <div className="mt-6 grid gap-6 lg:grid-cols-3">
+          <div className="mt-6 grid gap-6 sm:grid-cols-2">
             {otherLanguages.map((group) => (
               <div key={group.locale} lang={LANG_TAGS[group.locale]} className="rounded-2xl border border-white/10 bg-white/[.02] p-5">
                 <h3 className="font-display text-lg font-bold text-foreground">{LOCALE_NAMES[group.locale]}</h3>

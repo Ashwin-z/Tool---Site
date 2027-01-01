@@ -1,5 +1,6 @@
 import { blogPosts } from "@/lib/blog-posts";
 import { DOC_CONFIGS } from "@/lib/business-docs";
+import { DE_INVOICE } from "@/lib/de-invoice";
 import { ES_INVOICE, type LocalizedDocPage } from "@/lib/es-docs";
 import { ES_INVOICE_TEMPLATES, esTemplatePath } from "@/lib/es-invoice-templates";
 import { ES_QUOTE } from "@/lib/es-quote";
@@ -13,6 +14,7 @@ import { ID_INVOICE } from "@/lib/id-invoice";
 import { ID_RECEIPT } from "@/lib/id-receipt";
 import { ES_NUMEROS } from "@/lib/es-numeros-a-letras";
 import { ID_TERBILANG } from "@/lib/id-terbilang";
+import { PT_EXTENSO } from "@/lib/pt-valor-por-extenso";
 import { TEMPLATE_PAGES } from "@/lib/template-pages";
 
 /**
@@ -67,12 +69,18 @@ Spanish numbers to words ("cantidad con letra"): Mexican "PESOS 50/100 M.N." for
 ## Document generators in Brazilian Portuguese (Português)
 The invoice ("fatura", a billing document that is clearly not a "nota fiscal") has versions for services, credit sales, monthly statements, recurring fees and foreign clients, with a due date and Pix details, and can be turned into a receipt. The quote has versions for services, building work, repairs, products and projects (titled "Proposta comercial"), with a validity date and a space for approval, and can be copied into an invoice or a receipt. The receipt has versions for simple payments, services, rent, sales and part payments. It writes the traditional "Recebi de… a quantia de…" declaration with the amount in words.
 ${translated([PT_INVOICE, PT_QUOTE, PT_RECEIPT])}
+Brazilian Portuguese numbers to words ("valor por extenso"): reais with centavos, 10 other currencies, plain numbers (with "vírgula" or the formal "inteiros e décimos" form), contract percentages ("2% (dois por cento)"), the cheque filling rules, Lei 7.357/1985 art. 12, and a batch box for a whole Excel column.
+- [${PT_EXTENSO.h1}](${BASE}${PT_EXTENSO.path}): ${PT_EXTENSO.metaDescription}
 
 ## Document generators in Indonesian (Bahasa Indonesia)
 The receipt ("kwitansi") writes the traditional "Telah terima dari / Uang sejumlah / Untuk pembayaran" lines with the amount in Indonesian words (terbilang), in rupiah by default. Versions for general payments, rent (including "kos" rooms), services, sales and down payments. It reminds the user of the Rp10.000 stamp duty (bea meterai) on receipts above Rp5.000.000.
 The invoice prints the total in words ("Terbilang"), a due date and bank details, with versions for services and freelancers, sales of goods, down payments and progress billing, monthly fees and foreign clients. PPN is optional (only for registered PKP businesses) and the page explains PPh 21 and PPh 23 withholding. A paid invoice can be turned into a kwitansi.
 ${translated([ID_INVOICE, ID_RECEIPT])}
 - [${ID_TERBILANG.h1}](${BASE}${ID_TERBILANG.path}): ${ID_TERBILANG.metaDescription}
+
+## Document generators in German (Deutsch)
+The invoice ("Rechnung") is written for Germany: 19 % or 7 % VAT (USt.), the Kleinunternehmer option (§ 19 UStG; no VAT, and the required note on the exemption is printed automatically) and reverse charge for services to businesses in other EU countries ("Steuerschuldnerschaft des Leistungsempfängers"). Versions for services, sales of goods, monthly billing and progress invoices (Abschlagsrechnung). The page lists the mandatory details of § 14 UStG and explains when German business customers need an E-Rechnung (from 2027 or 2028) instead of a PDF.
+${translated([DE_INVOICE])}
 
 ## Downloadable templates (Word and Excel)
 Editable files generated in the browser with the chosen currency, tax line, paper size and design. No signup, no macros. Both open in Google Docs or Google Sheets.

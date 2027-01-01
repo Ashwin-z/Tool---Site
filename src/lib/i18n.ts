@@ -14,7 +14,7 @@
 
 export const DEFAULT_LOCALE = "en";
 
-export const LOCALES = ["en", "es", "pt", "id"] as const;
+export const LOCALES = ["en", "es", "pt", "id", "de"] as const;
 export type Locale = (typeof LOCALES)[number];
 
 /** Language names in their own language, for the switcher. */
@@ -23,6 +23,7 @@ export const LOCALE_NAMES: Record<Locale, string> = {
   es: "Español",
   pt: "Português",
   id: "Bahasa Indonesia",
+  de: "Deutsch",
 };
 
 /**
@@ -35,6 +36,7 @@ export const LANG_TAGS: Record<Locale, string> = {
   es: "es",
   pt: "pt-BR",
   id: "id",
+  de: "de",
 };
 
 /** `og:locale` values. */
@@ -43,6 +45,7 @@ export const OG_LOCALES: Record<Locale, string> = {
   es: "es_ES",
   pt: "pt_BR",
   id: "id_ID",
+  de: "de_DE",
 };
 
 /**
@@ -51,7 +54,13 @@ export const OG_LOCALES: Record<Locale, string> = {
  * missing or half-English page.
  */
 export const TRANSLATIONS: Partial<Record<Locale, string>>[] = [
-  { en: "/tools/invoice-generator", es: "/es/generador-de-facturas", pt: "/pt/gerador-de-fatura", id: "/id/buat-invoice" },
+  {
+    en: "/tools/invoice-generator",
+    es: "/es/generador-de-facturas",
+    pt: "/pt/gerador-de-fatura",
+    id: "/id/buat-invoice",
+    de: "/de/rechnung-erstellen",
+  },
   {
     en: "/tools/receipt-generator",
     es: "/es/generador-de-recibos",
@@ -59,8 +68,8 @@ export const TRANSLATIONS: Partial<Record<Locale, string>>[] = [
     id: "/id/kwitansi-online",
   },
   { en: "/tools/quotation-generator", es: "/es/generador-de-presupuestos", pt: "/pt/gerador-de-orcamento" },
-  // Number to words. Add the Portuguese page ("valor por extenso") here when it exists.
-  { en: "/tools/number-to-words", es: "/es/numeros-a-letras", id: "/id/terbilang" },
+  // Number to words.
+  { en: "/tools/number-to-words", es: "/es/numeros-a-letras", pt: "/pt/valor-por-extenso", id: "/id/terbilang" },
   // Invoice templates by profession (src/lib/es-invoice-templates.ts).
   { en: "/invoice-templates/contractor", es: "/es/plantillas-de-factura/reformas" },
   { en: "/invoice-templates/graphic-designer", es: "/es/plantillas-de-factura/disenador-grafico" },

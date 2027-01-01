@@ -59,6 +59,7 @@ const CHROME: Record<Exclude<Locale, "en">, ChromeText> = {
       { label: "Gerador de fatura", href: "/pt/gerador-de-fatura" },
       { label: "Gerador de orçamento", href: "/pt/gerador-de-orcamento" },
       { label: "Gerador de recibo", href: "/pt/gerador-de-recibo" },
+      { label: "Valor por extenso", href: "/pt/valor-por-extenso" },
     ],
     siteTitle: "ToolMint (em inglês)",
     site: [
@@ -93,6 +94,23 @@ const CHROME: Record<Exclude<Locale, "en">, ChromeText> = {
     toLight: "Ganti ke mode terang",
     toDark: "Ganti ke mode gelap",
     rights: "Hak cipta dilindungi.",
+  },
+  de: {
+    tagline: "Kostenlose PDF-Rechnungen für Selbstständige, Kleinunternehmer und kleine Firmen. Ohne Anmeldung, Ihre Daten bleiben im Browser.",
+    docsTitle: "Dokumente",
+    docs: [{ label: "Rechnung erstellen", href: "/de/rechnung-erstellen" }],
+    siteTitle: "ToolMint (auf Englisch)",
+    site: [
+      { label: "Über uns", href: "/about" },
+      { label: "Kontakt", href: "/contact" },
+      { label: "Datenschutz", href: "/privacy" },
+      { label: "Cookies", href: "/cookie-policy" },
+      { label: "Nutzungsbedingungen", href: "/terms" },
+    ],
+    languages: "Sprachen",
+    toLight: "Zum hellen Modus wechseln",
+    toDark: "Zum dunklen Modus wechseln",
+    rights: "Alle Rechte vorbehalten.",
   },
 };
 

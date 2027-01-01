@@ -144,6 +144,7 @@ export function formatMoney(value: number, currency: string, pdfSafe = false, lo
   if (locale === "es") return formatMoneyEs(safe, currency);
   if (locale === "pt") return formatMoneyPt(safe, currency);
   if (locale === "id") return formatMoneyId(safe, currency);
+  if (locale === "de") return formatMoneyDe(safe, currency);
   const latinSymbols: Record<string, string> = { USD: "$", EUR: "€", GBP: "£", JPY: "¥" };
   const number = new Intl.NumberFormat("en-US", {
     minimumFractionDigits: currency === "JPY" || currency === "IDR" ? 0 : 2,
@@ -229,6 +230,18 @@ function formatMoneyId(value: number, currency: string): string {
   return `${value < 0 ? "-" : ""}${ID_SYMBOLS[currency] ?? `${currency}\u00a0`}${ptNumber(Math.abs(value), digits, digits)}`;
 }
 
+/**
+ * Germany writes 1.234,50 € (amount first, then the symbol or code). Only the
+ * euro and pound signs are used, so a plain "$" never leaves the currency unclear.
+ */
+const DE_NO_DECIMALS = new Set(["JPY"]);
+const DE_SYMBOLS: Record<string, string> = { EUR: "€", GBP: "£" };
+
+function formatMoneyDe(value: number, currency: string): string {
+  const digits = DE_NO_DECIMALS.has(currency) ? 0 : 2;
+  return `${value < 0 ? "-" : ""}${ptNumber(Math.abs(value), digits, digits)}\u00a0${DE_SYMBOLS[currency] ?? currency}`;
+}
+
 const ID_MONTHS = [
   "Januari", "Februari", "Maret", "April", "Mei", "Juni",
   "Juli", "Agustus", "September", "Oktober", "November", "Desember",
@@ -237,7 +250,7 @@ const ID_MONTHS = [
 /** Quantities and percentages: "1.5" in English, "1,5" where commas are decimal. */
 export function formatPlainNumber(value: number, currency: string, locale: Locale = "en"): string {
   const safe = Number.isFinite(value) ? value : 0;
-  if (locale === "pt" || locale === "id") return `${safe < 0 ? "-" : ""}${ptNumber(Math.abs(safe), 0, 4)}`;
+  if (locale === "pt" || locale === "id" || locale === "de") return `${safe < 0 ? "-" : ""}${ptNumber(Math.abs(safe), 0, 4)}`;
   if (locale !== "es") return String(safe);
   return `${safe < 0 ? "-" : ""}${esNumber(Math.abs(safe), currency, 0, 4)}`;
 }
@@ -287,6 +300,8 @@ export function formatDate(iso: string, locale: Locale = "en"): string {
   if (!iso) return "";
   // dd/mm/yyyy in Brazil and everywhere Spanish is the main language.
   if (locale === "es" || locale === "pt") return iso.split("-").reverse().join("/");
+  // 01.02.2027, as on German invoices.
+  if (locale === "de") return iso.split("-").reverse().join(".");
   // "25 Desember 2026", the way dates are written on Indonesian documents.
   if (locale === "id") {
     const [y, m, d] = iso.split("-").map(Number);

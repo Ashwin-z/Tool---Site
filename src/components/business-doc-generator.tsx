@@ -202,7 +202,7 @@ function PartyFields({
 /* ------------------------------------------------------------------ */
 
 /** Wording that depends on the chosen country as well as the language. */
-type PrintLabels = { docTitle: string; taxId: string; withholding: string };
+type PrintLabels = { docTitle: string; taxId: string; withholding: string; taxNote: string };
 
 async function renderPdf(cfg: DocToolConfig, d: DocDraft, showCredit: boolean, ui: DocUi, labels: PrintLabels, words: string): Promise<Blob> {
   const { jsPDF } = await import("jspdf");
@@ -383,6 +383,20 @@ async function renderPdf(cfg: DocToolConfig, d: DocDraft, showCredit: boolean, u
     y += 4;
   }
 
+  // Wording the law requires for the chosen tax treatment (e.g. § 19 UStG).
+  if (labels.taxNote) {
+    const lines: string[] = doc.splitTextToSize(labels.taxNote, W - 2 * M);
+    if (y + lines.length * 4.6 > 282) {
+      doc.addPage();
+      y = M;
+    }
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(9);
+    doc.setTextColor(40, 40, 50);
+    doc.text(lines, M, y);
+    y += lines.length * 4.6 + 4;
+  }
+
   const block = (label: string, text: string) => {
     if (!text.trim()) return;
     const lines: string[] = doc.splitTextToSize(text, W - 2 * M);
@@ -444,6 +458,7 @@ export default function BusinessDocGenerator({ slug, config, ui = EN_UI, initial
     docTitle: country?.docTitle ?? variant?.docTitle ?? cfg.docTitle,
     taxId: country?.taxIdLabel ?? (cfg.taxIdProminent ? ui.taxIdProminent : ui.taxId),
     withholding: country?.withholdingLabel ?? ui.withholdingField ?? "",
+    taxNote: country?.printedNote ?? "",
   };
 
   // Plain payment receipts (rent, cash) rarely carry tax; don't surprise the
@@ -670,7 +685,7 @@ export default function BusinessDocGenerator({ slug, config, ui = EN_UI, initial
 
   const money = (n: number) => formatMoney(n, draft.currency, false, ui.locale);
   const plain = (n: number) => formatPlainNumber(n, draft.currency, ui.locale);
-  const taxIdLabel = country?.taxIdLabel ?? (cfg.taxIdProminent ? ui.taxIdFieldProminent : ui.taxIdField);
+  const taxIdLabel = country?.taxIdFieldLabel ?? country?.taxIdLabel ?? (cfg.taxIdProminent ? ui.taxIdFieldProminent : ui.taxIdField);
 
   const chooseCountry = (id: string) => {
     const next = ui.countries?.find((c) => c.id === id);
@@ -839,7 +854,7 @@ export default function BusinessDocGenerator({ slug, config, ui = EN_UI, initial
                 </select>
               </Field>
               {/* Hidden where tax doesn't belong, unless a copied document brought a rate with it. */}
-              {(!ui.hideTax || draft.taxRate > 0) && (
+              {(!ui.hideTax || draft.taxRate > 0) && !(country?.noTax && draft.taxRate === 0) && (
                 <>
                   <Field label={ui.taxName}>
                     <input className={inputCls} style={inputStyle} value={draft.taxLabel} onChange={(e) => set("taxLabel", e.target.value)} placeholder={ui.taxNamePlaceholder} />
@@ -1163,6 +1178,7 @@ export default function BusinessDocGenerator({ slug, config, ui = EN_UI, initial
               </div>
             )}
             {cfg.showPayment && draft.paymentMethod && <div className="mt-2 text-slate-600">{ui.paymentMethod}: {draft.paymentMethod}</div>}
+            {labels.taxNote && <div className="mt-3 font-semibold text-slate-700">{labels.taxNote}</div>}
 
             {ui.amountInWords && words && (
               <div className="mt-4">

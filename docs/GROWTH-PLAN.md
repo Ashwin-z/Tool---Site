@@ -17,6 +17,7 @@ picks the first unchecked item below, does one focused piece of it, ticks it off
 - On ~28 Nov 2026 the site relaunched as a **free invoice / quote / receipt generator
   for freelancers & small businesses** (see `RELAUNCH-PLAN.md`). The Search Console
   chart covering Sep–Dec is almost entirely the *old* site. The relaunch is ~2 weeks old.
+- 1 Jan 2027: indexed pages 73 (was 70), still no impressions on the relaunch pages; see `docs/gsc/2027-01-01.md`.
 - First real Search Console read on 29 Dec (`docs/gsc/2026-12-29.md`): 81 impressions in 28 days, almost all brand and old
   blog queries; 70 pages indexed, 169 not. Most relaunch pages, including `/tools/invoice-generator`, have never been crawled.
   Until that changes, getting pages crawled (indexing requests, links from indexed pages, backlinks) matters more than new pages.
@@ -106,6 +107,16 @@ traffic would earn ~nothing from ads, and Yandex (not Google) dominates search t
             "Buat kwitansi" copies it into the kwitansi page. Linked from the kwitansi and terbilang pages, Indonesian footer, site map, llms.txt.
             Next Indonesian candidates, only with evidence: a quote page (penawaran harga) or "surat jalan" (delivery note).
 - [ ] `/de/rechnung-erstellen`, `/de/angebot-erstellen`, `/de/quittung-erstellen`. Default EUR, "MwSt./USt.", optional Kleinunternehmer §19 UStG note.
+      - [x] `/de/rechnung-erstellen` (1 Jan 2027). Text in `src/lib/de-invoice.ts`, shared German UI in `src/lib/de-docs.ts`, locale `de` in `i18n.ts`
+            (hreflang `de`, amounts 1.234,50 €, dates 01.02.2027). Four tax buttons: 19 %, 7 %, Kleinunternehmer (prints the § 34a UStDV note
+            and hides the tax fields), EU-Kunde Reverse Charge (prints "Steuerschuldnerschaft des Leistungsempfängers"). Four invoice types:
+            Dienstleistung, Warenverkauf, Monatliche Abrechnung, Abschlagsrechnung. A number that starts with two letters prints as USt-IdNr.
+            Engine additions usable by any language: `printedNote`, `noTax` and `taxIdFieldLabel` on a preset, `pattern` in `taxIdKinds`.
+            Positioning: since 1 Jan 2027 firms with more than 800.000 € turnover in 2026 must send E-Rechnungen to German businesses, all others
+            from 2028. The PDF stays right for Kleinunternehmer (exempt for good), private customers, foreign customers and bills up to 250 €,
+            so the page says this openly and aims at "Kleinunternehmer Rechnung". Re-check the E-Rechnung paragraph in January 2028.
+            Possible later: ZUGFeRD output (PDF/A-3 with embedded XML) would make the page useful for all B2B invoices from 2028; big job, only with evidence.
+      - [ ] `/de/quittung-erstellen` (Quittung with "Betrag in Worten", which needs a German amount-in-words function) and `/de/angebot-erstellen`.
 
 ### Weeks 7–8 (25 Jan–7 Feb): French + review
 - [ ] `/fr/creer-une-facture`, `/fr/creer-un-devis`, `/fr/recu`. TVA, optional "TVA non applicable, art. 293 B du CGI".
@@ -150,7 +161,7 @@ Keep `/llms.txt` updated whenever new sections or languages ship.
 - [ ] **"How to write an invoice in <country>" guides** for the top countries of each locale
       (required fields, tax wording) — max 1 per day, genuinely accurate, linked to the generator.
 - [ ] **Number-to-words in each language** (cheques/receipts: "cantidad en letra", "valor por extenso",
-      "terbilang", "Betrag in Worten") — reuse in the receipt generators. (27 Dec: standalone Indonesian page `/id/terbilang` live.) (16 Dec: Spanish done in `src/lib/amount-in-words.ts`, printed on Spanish receipts; add one function per language there. Standalone Spanish page `/es/numeros-a-letras` live since the 28 Dec run. 19 Dec: Brazilian Portuguese done in the same file, printed inside the declaration on the receipt; a standalone "valor por extenso" page is open.)
+      "terbilang", "Betrag in Worten") — reuse in the receipt generators. (27 Dec: standalone Indonesian page `/id/terbilang` live.) (16 Dec: Spanish done in `src/lib/amount-in-words.ts`, printed on Spanish receipts; add one function per language there. Standalone Spanish page `/es/numeros-a-letras` live since the 28 Dec run. 19 Dec: Brazilian Portuguese done in the same file, printed inside the declaration on the receipt; standalone page `/pt/valor-por-extenso` live since the 31 Dec run. German "Betrag in Worten" comes with the German pages.)
 - [ ] **Keep the last documents on the device.** Quotes are not saved, so "copy to invoice" only works before the
       page is closed. Save the last few drafts in the browser (opt-in, all languages) so an accepted quote can be
       turned into an invoice days later.
@@ -183,11 +194,18 @@ and write one line here on why it was chosen. Never more than one new tool per r
             and the batch box. Reads 1,250.50, 1.250,50 and 1 250 000,50. RAE rules, a country table, a legal section (LGTOC art. 16, Ley 19/1985
             art. 7, Ley 24.452). Logic in `src/lib/numeros-a-letras.ts` (money words identical to the Spanish receipts), copy in
             `src/lib/es-numeros-a-letras.ts`, tool `src/components/numeros-a-letras-tool.tsx`. In the number-to-words hreflang group.
-      - [ ] Portuguese "valor por extenso" (`/pt/valor-por-extenso`, check the slug against searches first). Same pattern; add it to the same
-            hreflang group in `TRANSLATIONS`. After that, consider an embeddable converter for backlinks (see RESEARCH.md, 29 Dec).
+      - [x] Portuguese `/pt/valor-por-extenso` (31 Dec run, done on 1 Jan 2027). Top results for "valor por extenso" are small calculator sites
+            (valorfinal, calculacentro, yo-facturo), thin one-page-per-number sites (listtas) and grammar guides (Dicio, Toda Matéria); none has
+            percentages, the formal "inteiros e décimos" form or an Excel batch box. Reais with centavos, 10 other currencies, plain numbers,
+            contract percentages ("2% (dois por cento)"), letter case, frames, a "R$ 1.250,50 (…)" line and the batch box. A lone comma is always
+            the decimal comma. Cheque filling steps, the "hum mil" question, Lei 7.357/1985 art. 12 and LUG art. 6. Logic in
+            `src/lib/valor-por-extenso.ts` (money words shared with the receipts: `PT_CURRENCIES`, `ptInteger`, now up to trilhões), copy in
+            `src/lib/pt-valor-por-extenso.ts`, tool `src/components/valor-por-extenso-tool.tsx`. In the number-to-words hreflang group.
+      - [ ] Next in this line: an embeddable converter for backlinks (English, Spanish, Portuguese, Indonesian; see RESEARCH.md, 29 Dec).
 - [ ] "Last checked" date on pages with tax or legal rules (freshness focus of the January 2027 core update).
       (27 Dec: first one on `/id/terbilang`, "Diperiksa terakhir: Desember 2026". 28 Dec run: `/es/numeros-a-letras`. 30 Dec: translated generator
       pages now support it (`checked` in `LocalizedDocPage`, shown under the legal section); set on `/id/buat-invoice` and `/id/kwitansi-online`.
+      1 Jan 2027: `/pt/valor-por-extenso`, "Revisado pela última vez: janeiro de 2027". 1 Jan 2027 (second run): `/de/rechnung-erstellen`, "Zuletzt geprüft: Januar 2027".
       Still to do: the Spanish and Portuguese generator pages, but only after actually re-checking their rules.)
 
 ## Distribution (owner actions — needs accounts, the daily task can't do these)
